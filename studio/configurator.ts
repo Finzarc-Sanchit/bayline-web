@@ -19,9 +19,6 @@ export async function prepareStudio(url:string, signal:AbortSignal, target:Camer
     const paint=isolate(car,tourer.paint);
     if(!paint) throw new Error("Unrecognized paint slot");
     const lamps=isolate(car,tourer.headlights);
-    // Broaden the softbox highlight across the windscreen without affecting shared glass.
-    const glass=isolate(car,{mesh:"glass",material:"glass"});
-    if(glass){glass.roughness=.24;glass.envMapIntensity=.44;}
     headlights(!!lamps);
     const scene=new T.Scene(), camera=new T.PerspectiveCamera(28,1,.05,120);
     const environment=softboxes();

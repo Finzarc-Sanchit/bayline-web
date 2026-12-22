@@ -135,6 +135,15 @@ export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:ModelSour
 function Diagram({sprint,elapsed}:{sprint:Sprint;elapsed:number}) {
   const distance=sample(Math.max(...sprint.lanes.map(l=>l.time)),Math.min(...sprint.lanes.map(l=>l.time))).metres;
   return <div className="race-plan">{sprint.lanes.map(l=><div key={l.color}>
-    <i style={{background:l.color,right:4+84*sample(elapsed,l.time).metres/distance+"%"}}/>
+    <i style={{color:l.color,right:4+84*sample(elapsed,l.time).metres/distance+"%"}}>
+      <svg viewBox="0 0 120 52" aria-hidden="true">
+        <path fill="currentColor" d="M2 12Q3 6 13 4Q23 1 34 3L53 6H73Q106 -1 116 7Q121 26 116 45Q106 53 73 46H53L34 49Q23 51 13 48Q3 46 2 40Q-1 26 2 12Z"/>
+        <path fill="#171a1c" d="M38 9Q52 4 84 9L101 15Q104 26 101 37L84 43Q52 48 38 43Q31 26 38 9Z"/>
+        <path fill="currentColor" d="M54 14Q76 10 83 15L85 37Q76 42 54 38Q50 26 54 14ZM42 7L56 15V17L40 9ZM42 45L56 37V35L40 43Z"/>
+        <path fill="none" stroke="#fff" opacity=".52" d="M16 6L36 7M16 46L36 45M55 16Q67 13 80 16M93 6L111 7"/>
+        <path stroke="#fff" strokeWidth="2.5" d="M6 13L16 7M6 39L16 45"/>
+        <path stroke="#a52d1d" strokeWidth="2.5" d="M115 10V42"/>
+      </svg>
+    </i>
   </div>)}</div>;
 }

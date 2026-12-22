@@ -16,8 +16,8 @@ export function cameraStop(position:number, narrow:boolean) {
   const arc=Math.sin(Math.PI*p)**2;
   return {
     x:p*spacing+(narrow ? -.5 : -1.15)*Math.cos(p*Math.PI),
-    y:(narrow ? 1.8 : 1.35)+.36*arc,
-    z:(narrow ? 9.3 : 10.1)+.8*arc,
-    target:p*spacing,
+    y:(narrow ? 1.8 : 1.35)+.23*arc,
+    z:(narrow ? 9.3 : 10.1)+1.08*arc,
+    target:p*spacing+.42*Math.sin(2*Math.PI*p),
   };
 }

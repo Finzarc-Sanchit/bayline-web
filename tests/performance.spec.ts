@@ -41,3 +41,22 @@ test("mobile reduced motion presents published results immediately",async({page}
   await expect(section.getByText("> 350 km/h")).toBeVisible();
   expect(await section.evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("touch fallback retains moving silhouettes for the active lanes",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
+  await page.goto("/#performance");
+  const track=page.locator("#performance");
+  const cars=track.locator(".race-plan i svg");
+  await expect(cars).toHaveCount(3);
+  await track.getByLabel("Include Ferrari").uncheck();
+  await expect(cars).toHaveCount(2);
+  await expect(cars.first()).toBeVisible();
+  const start=(await cars.first().boundingBox())!;
+  await track.getByText("Start comparison").click();
+  await expect.poll(async()=> (await cars.first().boundingBox())!.x,{timeout:8500}).toBeLessThan(start.x-15);
+  await expect(track.getByText("Replay")).toBeVisible({timeout:8000});
+  const finish=(await cars.first().boundingBox())!;
+  expect(finish.x).toBeGreaterThanOrEqual(0);
+  expect(finish.width).toBeGreaterThan(30);
+});

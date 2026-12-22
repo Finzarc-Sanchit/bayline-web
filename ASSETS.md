@@ -62,14 +62,14 @@ The eight available 1280×570 JPEGs in public/assets/posters are original render
 
 | Paint | File | Actual bytes |
 |---|---|---|
-| Champagne | gt-champagne.jpg | 80052 |
-| Glacier | gt-glacier.jpg | 81614 |
-| Garnet | gt-garnet.jpg | 80538 |
-| Porcelain | gt-porcelain.jpg | 81186 |
-| Graphite | gt-graphite.jpg | 74118 |
-| Obsidian | gt-obsidian.jpg | 72970 |
-| Juniper | gt-juniper.jpg | 76126 |
-| Copper | gt-copper.jpg | 83663 |
+| Champagne | gt-champagne.jpg | 60280 |
+| Glacier | gt-glacier.jpg | 62057 |
+| Garnet | gt-garnet.jpg | 60777 |
+| Porcelain | gt-porcelain.jpg | 61283 |
+| Graphite | gt-graphite.jpg | 56294 |
+| Obsidian | gt-obsidian.jpg | 55736 |
+| Juniper | gt-juniper.jpg | 57485 |
+| Copper | gt-copper.jpg | 62991 |
 
 ### Gallery fallback images
 
@@ -77,9 +77,9 @@ These original WebGL captures show only the fictional concept. They are generate
 
 | Image | Availability | Bytes |
 |---|---|---|
-| posters/study-champagne.jpg | Available | 118434 |
-| posters/study-glacier.jpg | Available | 122297 |
-| posters/study-garnet.jpg | Available | 101149 |
+| posters/study-champagne.jpg | Available | 131875 |
+| posters/study-glacier.jpg | Available | 113076 |
+| posters/study-garnet.jpg | Available | 101911 |
 
 ### Existing fictional Grand Tourer artwork
 

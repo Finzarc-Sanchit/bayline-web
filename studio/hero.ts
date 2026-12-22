@@ -1,6 +1,6 @@
 ﻿import * as T from "three";
 import { compactDevice } from "./model";
-import { batchPanels, acquireCar, release, concrete, softboxes } from "./studio-kit";
+import { contactShadow, batchPanels, acquireCar, release, concrete, softboxes } from "./studio-kit";
 import type { Room } from "./registry";
 
 export type HeroMotion = { x: number; y: number; approach: number; light: number };
@@ -72,31 +72,28 @@ function build(car:T.Group, motion:HeroMotion):Room {
   }
   const floor=new T.Mesh(new T.PlaneGeometry(52,48),new T.MeshStandardMaterial({
     color:0x181717,map:grain,metalness:.26,roughness:.51,envMapIntensity:.042,
-    transparent:!compact,opacity:compact?1:.937,depthWrite:compact,
+    transparent:!compact,opacity:compact?1:.921,depthWrite:compact,
   }));
   floor.rotation.x=-Math.PI/2;
   floor.renderOrder=1;
   scene.add(floor);
-  const shadow=new T.Mesh(new T.PlaneGeometry(6,2.8),new T.ShaderMaterial({
-    transparent:true,depthWrite:false,
-    vertexShader:"varying vec2 coord; void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader:"varying vec2 coord; void main(){vec2 p=abs(coord*2.-1.);gl_FragColor=vec4(0.,0.,0.,.88*(1.-smoothstep(.18,1.,pow(p.x,4.)+pow(p.y,3.))));}",
-  }));
-  shadow.rotation.x=-Math.PI/2;
-  shadow.position.y=.004;
-  shadow.renderOrder=2;
+  const shadow=contactShadow();
   scene.add(shadow);
 
   let time=0, angle=0, distance=0, elevation=0;
+  let idleVisible=true;
   return {
     scene,camera,
+    // Pane movement still redraws the surface on scroll. A strip of floor at the
+    // header should never keep the entire adjacent exhibition rendering.
+    needsFrame:()=>idleVisible,
     resize(aspect) {
       const portrait=aspect<.95;
       // Keep bright strips out of the wordmark and navigation at tablet ratios.
       ceiling.forEach(light=>light.visible=aspect<.5 || aspect>=.95);
       lintel.forEach(light=>light.visible=aspect<.64 || aspect>1.45);
       camera.aspect=aspect;
-      angle=portrait ? -.43 : -.26;
+      angle=portrait ? -.45 : -.36;
       distance=portrait ? 8.7 : 9.4;
       elevation=portrait ? 1.48 : 1.21;
       const frameWidth=portrait ? 5.83 : Math.max(6.95,aspect*4.12);
@@ -104,11 +101,12 @@ function build(car:T.Group, motion:HeroMotion):Room {
       camera.setViewOffset(aspect,1,0,portrait ? -.036 : -.105,aspect,1);
       camera.updateProjectionMatrix();
     },
-    update(dt) {
-      time+=dt;
+    update(dt,progress) {
+      idleVisible=progress<.89;
+      if(idleVisible)time+=dt;
       const theta=angle+motion.x*.05+Math.sin(time*.15)*.014-motion.approach*.24;
-      const r=distance-motion.approach*1.32;
-      camera.position.set(Math.sin(theta)*r,elevation+motion.y*.12+Math.cos(time*.21)*.026,Math.cos(theta)*r);
+      const r=distance-motion.approach*(camera.aspect < .95 ? .68 : 1.12);
+      camera.position.set(Math.sin(theta)*r,elevation+.12*motion.approach+motion.y*.09+Math.cos(time*.21)*.026,Math.cos(theta)*r);
       camera.lookAt(0,.65,0);
       key.intensity=.46+motion.light*.52;
       rim.intensity=12+motion.light*16+motion.approach*9;

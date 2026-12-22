@@ -1,4 +1,6 @@
 ﻿import * as T from "three";
+import { compactDevice } from "./model";
+import { tourer } from "./finishes";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 // Studio softboxes in linear radiance. Three prefilters these for rough paint and glass.
@@ -9,13 +11,21 @@ export function softboxes() {
   leases++;
   if(environment)return environment;
   const w=256,h=128, data=new Float32Array(w*h*4);
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
-    const u=x/w,v=y/h;
-    let value=v>.5 ? .23 : .028;
-    if (v>.54 && v<.585 && u>.18 && u<.82) value=2.1;
-    if (v>.7 && v<.82 && Math.cos(u*12*Math.PI)>.15) value=4.8;
-    if (v>.49 && v<.75 && (u<.028 || u>.975 || Math.abs(u-.49)<.024)) value=3.6;
-    data.set([value,value*.91,value*.78,1],4*(y*w+x));
+  for(let x=0;x<w;x++) {
+    const azimuth=2*Math.PI*x/w;
+    const side=Math.sin(azimuth)**2;
+    const returnLight=Math.pow(Math.abs(Math.cos(azimuth+.36)),48)*3;
+    for(let y=0;y<h;y++) {
+    const v=y/h;
+    // Broad roof diffusers and vertical returns break up the continuous horizon.
+    const band=(center:number,width:number)=>Math.exp(-(((v-center)/width)**2));
+    const key=band(.635+.025*Math.cos(azimuth),.038)*3.8*(.35+.65*side);
+    const edge=band(.79,.019)*3.9;
+    const panel=band(.58,.13)*returnLight;
+    const base=v>.5 ? .135+.1*side : .038;
+    data.set([base+key+edge+panel,base+key*.94+edge*.97+panel*.9,
+      base+key*.86+edge+panel*.75,1],4*(y*w+x));
+    }
   }
   const map=new T.DataTexture(data,w,h,T.RGBAFormat,T.FloatType);
   map.mapping=T.EquirectangularReflectionMapping;
@@ -44,6 +54,27 @@ export function concrete() {
   map.needsUpdate=true;
   grainSource=map;
   return map;
+}
+
+// One transparent pass combines a diffuse chassis shadow with four tyre patches.
+export function contactShadow(yaw=0){
+  const shadow=new T.Mesh(new T.PlaneGeometry(6.4,3.4),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`varying vec2 p;
+      void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 p;
+      void main(){
+        vec2 q=abs(p)/vec2(3.,1.5);
+        vec2 contact=(abs(p)-vec2(1.47,.84))/vec2(.47,.31);
+        float shade=.81*(1.-smoothstep(.045,1.,dot(q*q,q*q)));
+        float tyre=1.-smoothstep(.04,1.,dot(contact,contact));
+        gl_FragColor=vec4(0.,0.,0.,mix(shade,.99,tyre));
+      }`,
+  }));
+  shadow.rotation.set(-Math.PI/2,yaw,0,"YXZ");
+  shadow.position.y=.004;
+  shadow.renderOrder=2;
+  return shadow;
 }
 
 // Group only fixed boxes with identical geometry and material, never moving parts.
@@ -97,6 +128,30 @@ async function fetchCar(url:string, signal:AbortSignal) {
   const {scene}=await new GLTFLoader().parseAsync(await response.arrayBuffer(),"");
   scene.traverse(node=>{
     if (!(node instanceof T.Mesh)) return;
+    // Prepare these authored slots once, before cloning the concept for each room.
+    const m=node.material;
+    if(m instanceof T.MeshStandardMaterial){
+      if(node.name===tourer.paint.mesh && m.name===tourer.paint.material && !compactDevice()){
+        node.material=new T.MeshPhysicalMaterial({
+          name:m.name,side:m.side,color:m.color,metalness:m.metalness,roughness:m.roughness,
+          clearcoat:.48,clearcoatRoughness:.145,
+        });
+        m.dispose();
+      }else if(m.name==="glass"){
+        // Opaque tint hides the exterior study's unmodelled interior.
+        m.color.setHex(0x080e16);
+        m.metalness=.16;
+        m.roughness=.155;
+        m.envMapIntensity=.65;
+      }else if(m.name==="wheels"){
+        m.color.setHex(0x948d83);
+        m.roughness=.26;
+        m.metalness=.91;
+      }else if(m.name==="tyres"){
+        m.metalness=0;
+        m.roughness=.8;
+      }
+    }
     shared.add(node.geometry);
     for(const material of [node.material].flat()) shared.add(material);
   });

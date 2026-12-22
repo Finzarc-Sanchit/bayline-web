@@ -146,7 +146,7 @@ export function mountRenderer(canvas: HTMLCanvasElement, registry: SceneRegistry
       pane, rect: pane.entry.node.getBoundingClientRect(),
     }));
     const visible = boxes.filter(({rect: r}) => r.width && r.height &&
-      r.right > 0 && r.left < w && r.bottom > covered+.5 && r.top < h-.5);
+      r.right > 0 && r.left < w && r.bottom > covered+1.5 && r.top < h-.5);
     const warm = boxes.filter(({rect: r}) => r.width && r.height &&
       r.right > 0 && r.left < w && r.bottom > -h / 2 && r.top < h * 1.5);
     const queue = [...visible, ...warm];

@@ -54,3 +54,7 @@ One unthrottled local run per build in headless Chrome on Intel UHD graphics. De
 - Compact devices omit mirrored cars. Coarse pointers cap DPR at 1.25. No additional post-processing or dynamic shadow passes were added. Repeated panels use instancing, which can submit extra triangles for grouped objects. Model buffers and lighting are shared. Teardown releases instance buffers, private materials, textures and shared resources after the last user.
 - No video clips were available for playback or decode measurements. Source review found a single viewer with muted playback and pause handling when hidden or off screen.
 - Reduced motion and simulated WebGL failure loaded no models. The audit opened all seven chapter links through the menu and checked their headings in the viewport in each mode.
+
+## Studio lighting follow-up
+
+[Production capture](audit-studio.json) uses the same script after the material, shadow and architectural updates. Median hero draw calls remained 47 desktop and 30 on emulated mobile. Hero p95 frame intervals measured 33.4 and 16.9 ms respectively. The desktop showroom sample following wheel input continued to submit 91 draws per frame across the shared surface. A separate direct scroll to the showroom at 1280 x 800 left only that viewport marked rendered. The emulated mobile showroom submitted no draws during its settled sample. A three-pass regression test counted 121 live buffers and textures after each traversal. Physical mobile GPU behavior remains unmeasured.

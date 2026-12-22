@@ -1,6 +1,6 @@
 ﻿import * as T from "three";
 import { compactDevice } from "./model";
-import { batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
+import { contactShadow, batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
 import { cameraStop, spacing, studies, type Tour } from "./exhibition";
 import type { Room } from "./registry";
 
@@ -47,7 +47,15 @@ function build(car:T.Group, tour:Tour):Room {
     scene.add(bay);
     const wall=new T.MeshStandardMaterial({color:study.wall,map:grain,envMapIntensity:.12});
     const tube=new T.MeshBasicMaterial({color:study.light});
-    panel(bay,wall,0,2.5,-3.85,9.95,5,.18);
+    // Recessed casting joints and ceiling ribs catch grazing light through the aisle.
+    for(let n=-4;n<=4;n++)panel(bay,wall,n*1.1,2.52,-3.95,1.084,4.96,.18);
+    for(const side of [-1,1]){
+      panel(bay,shell,side*4.28,2.5,-3.39,.32,5,1.05);
+      panel(bay,shell,side*4.28,4.83,-.16,.32,.34,6.1);
+      panel(bay,tube,side*4.08,2.46,-3.76,.022,4.8,.024);
+    }
+    panel(bay,shell,0,3.78,-3.42,8.5,.37,.92);
+    panel(bay,tube,0,3.58,-3.16,8.15,.018,.08);
     panel(bay,shell,-4.96,2.5,-.7,.24,5,6.8);
     panel(bay,tube,0,.12,-3.7,9.8,.025,.03);
     // Light portals, vertical fins and a suspended halo distinguish the three rooms.
@@ -84,16 +92,7 @@ function build(car:T.Group, tour:Tour):Room {
       mirror.scale.y=-1;
       display.add(mirror);
     }
-    const shadow=new T.Mesh(new T.CircleGeometry(1,48),new T.ShaderMaterial({
-      transparent:true,depthWrite:false,
-      vertexShader:"varying vec2 coord; void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader:"varying vec2 coord; void main(){gl_FragColor=vec4(0.,0.,0.,.95*(1.-smoothstep(.57,1.,length(coord*2.-1.))));}",
-    }));
-    shadow.scale.set(3.12,1.48,1);
-    shadow.rotation.order="YXZ";
-    shadow.rotation.set(-Math.PI/2,vehicle.rotation.y+Math.PI/2,0);
-    shadow.position.y=.003;
-    shadow.renderOrder=2;
+    const shadow=contactShadow(vehicle.rotation.y+Math.PI/2);
     display.add(vehicle,shadow);
     bay.add(display);
     return {light,display,tube};

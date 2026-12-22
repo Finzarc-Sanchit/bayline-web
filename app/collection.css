@@ -1,7 +1,7 @@
 ﻿#collection {padding-block:var(--chapter-space)}
 #collection h2 {font-size:var(--chapter);margin-top:10px}
 #collection .heading {align-items:end;margin-bottom:var(--s4)}
-.pavilion {display:block;background:var(--graphite);height:clamp(285px,min(48svh,50vw),660px)}
+.pavilion {display:block;background:#161617;height:clamp(285px,min(48svh,50vw),660px)}
 .pavilion .scene-viewport,.pavilion>img {height:100%;object-fit:contain}
 .pavilion .scene-poster img {object-fit:contain}
 .collection-info {display:flex;justify-content:space-between;align-items:center;gap:var(--gap);padding-block:var(--s4);flex-wrap:wrap}

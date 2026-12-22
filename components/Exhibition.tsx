@@ -83,8 +83,8 @@ export function Exhibition({model,posters,vehicles}:{
     }
     const panel=text.current!;
     const timeline=gsap.timeline();
-    timeline.to(state,{position:index,duration:.86,ease:"power3.inOut"},0)
-      .fromTo(text.current,{opacity:0,y:10},{opacity:1,y:0,duration:.39,ease:"power2.out"},.29);
+    timeline.to(state,{position:index,duration:.98+.16*Math.max(0,Math.abs(index-state.position)-1),ease:"sine.inOut"},0)
+      .fromTo(text.current,{opacity:0,y:10},{opacity:1,y:0,duration:.45,ease:"power2.out"},.41);
     return ()=>{timeline.kill();gsap.set(panel,{clearProps:"opacity,transform"});};
   },[index,profiles]);
 

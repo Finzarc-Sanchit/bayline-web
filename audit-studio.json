@@ -1,0 +1,314 @@
+{
+  "chrome": "159.0.8154.113",
+  "desktop": {
+    "errors": [],
+    "start": {
+      "scripts": 16,
+      "decoded": 1317764,
+      "encoded": 376307,
+      "models": [
+        [
+          "/assets/models/optimized/monolith-gt.glb",
+          804204,
+          497
+        ]
+      ],
+      "shiftSum": 0.0289
+    },
+    "device": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BA4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "top": {
+      "frames": 57,
+      "medianMs": 16.7,
+      "p95Ms": 33.4,
+      "calls": 47,
+      "triangles": 118168,
+      "drawn": 57,
+      "bytes": 798656,
+      "textures": 9,
+      "commits": 0,
+      "width": 960
+    },
+    "wheelMs": 50,
+    "showroom": {
+      "frames": 53,
+      "medianMs": 16.7,
+      "p95Ms": 33.5,
+      "calls": 91,
+      "triangles": 236948,
+      "drawn": 53,
+      "bytes": 804768,
+      "textures": 9,
+      "commits": 0,
+      "width": 960
+    },
+    "configurator": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 804908,
+      "textures": 9,
+      "commits": 0,
+      "width": 960
+    },
+    "performance": {
+      "frames": 75,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 810212,
+      "textures": 9,
+      "commits": 0,
+      "width": 960
+    },
+    "race": {
+      "frames": 109,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 58,
+      "triangles": 177488,
+      "drawn": 109,
+      "bytes": 810212,
+      "textures": 9,
+      "commits": 0,
+      "width": 960
+    },
+    "aerodynamics": {
+      "frames": 75,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 21,
+      "triangles": 63126,
+      "drawn": 75,
+      "bytes": 974528,
+      "textures": 9,
+      "commits": 0,
+      "width": 1280
+    },
+    "gallery": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 974528,
+      "textures": 9,
+      "commits": 0,
+      "width": 1280
+    },
+    "collection": {
+      "frames": 75,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 977684,
+      "textures": 9,
+      "commits": 0,
+      "width": 1280
+    },
+    "enquiry": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 17,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 977684,
+      "textures": 9,
+      "commits": 0,
+      "width": 1280
+    },
+    "footer": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 977824,
+      "textures": 9,
+      "commits": 0,
+      "width": 1280
+    },
+    "end": {
+      "scripts": 21,
+      "decoded": 1359631,
+      "encoded": 394475,
+      "models": [
+        [
+          "/assets/models/optimized/monolith-gt.glb",
+          804204,
+          497
+        ]
+      ],
+      "shiftSum": 0.0294
+    }
+  },
+  "mobile": {
+    "errors": [],
+    "start": {
+      "scripts": 14,
+      "decoded": 1249824,
+      "encoded": 351881,
+      "models": [
+        [
+          "/assets/models/low/monolith-gt.glb",
+          342300,
+          343
+        ]
+      ],
+      "shiftSum": 0
+    },
+    "device": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009BA4) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "top": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 30,
+      "triangles": 23980,
+      "drawn": 76,
+      "bytes": 336800,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "showroom": {
+      "frames": 75,
+      "medianMs": 16.6,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 342912,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "configurator": {
+      "frames": 75,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 343052,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "performance": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 348356,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "aerodynamics": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 21,
+      "triangles": 25046,
+      "drawn": 76,
+      "bytes": 394496,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "gallery": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 397652,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "collection": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 397652,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "enquiry": {
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.9,
+      "calls": 0,
+      "triangles": 0,
+      "drawn": 0,
+      "bytes": 397652,
+      "textures": 9,
+      "commits": 0,
+      "width": 487
+    },
+    "end": {
+      "scripts": 18,
+      "decoded": 1283631,
+      "encoded": 366561,
+      "models": [
+        [
+          "/assets/models/low/monolith-gt.glb",
+          342300,
+          343
+        ]
+      ],
+      "shiftSum": 0
+    }
+  },
+  "reduced": {
+    "errors": [],
+    "start": {
+      "scripts": 8,
+      "decoded": 585735,
+      "encoded": 182241,
+      "models": [],
+      "shiftSum": 0
+    },
+    "end": {
+      "scripts": 8,
+      "decoded": 585735,
+      "encoded": 182241,
+      "models": [],
+      "shiftSum": 0
+    }
+  },
+  "fallback": {
+    "errors": [],
+    "start": {
+      "scripts": 10,
+      "decoded": 653675,
+      "encoded": 206667,
+      "models": [],
+      "shiftSum": 0.0289
+    },
+    "end": {
+      "scripts": 10,
+      "decoded": 653675,
+      "encoded": 206667,
+      "models": [],
+      "shiftSum": 0.0289
+    }
+  }
+}
