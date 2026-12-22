@@ -1,6 +1,7 @@
 ﻿"use client";
+import { modelURL, type ModelSource } from "../studio/model";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { tourer } from "../studio/finishes";
 import type { TunnelState } from "../studio/tunnel";
 import { useConfiguration, SelectedFinish } from "./Configuration";
@@ -18,17 +19,17 @@ function Profile(){
   </div>;
 }
 
-export function Tunnel({model,vehicles}:{model?:string;vehicles:{id:string;model:string;manufacturer:string}[]}) {
+export function Tunnel({model,vehicles}:{model?:ModelSource;vehicles:{id:string;model:string;manufacturer:string}[]}) {
   const {choice,change}=useConfiguration();
   const [view,setView]=useState<keyof typeof angles>("Perspective");
   const [level,setLevel]=useState(65);
-  const [state]=useState<TunnelState>(()=>({config:choice,intensity:.65,angle:angles.Perspective,x:0,y:0}));
+  const state=useRef<TunnelState>({config:choice,intensity:.65,angle:angles.Perspective,x:0,y:0});
   useEffect(()=>{
-    state.config=choice;state.intensity=level/100;state.angle=angles[view];
+    state.current.config=choice;state.current.intensity=level/100;state.current.angle=angles[view];
   },[state,choice,level,view]);
   const load=useCallback(async(signal:AbortSignal)=>{
     const {prepareTunnel}=await import("../studio/tunnel");
-    return prepareTunnel(model!,signal,state);
+    return prepareTunnel(modelURL(model!),signal,state.current);
   },[state,model]);
   const available=choice.vehicle===tourer.id;
   return <section id="aerodynamics" className="dark" data-pane="aerodynamics" tabIndex={-1} aria-labelledby="aerodynamics-title">
@@ -43,9 +44,9 @@ export function Tunnel({model,vehicles}:{model?:string;vehicles:{id:string;model
       <div className="tunnel-stage" onPointerMove={e=>{
         if(e.pointerType!=="mouse") return;
         const rect=e.currentTarget.getBoundingClientRect();
-        state.x=((e.clientX-rect.left)/rect.width-.5)*7;
-        state.y=(.5-(e.clientY-rect.top)/rect.height)*.24;
-      }} onPointerLeave={()=>{state.y=0;}}>
+        state.current.x=((e.clientX-rect.left)/rect.width-.5)*7;
+        state.current.y=(.5-(e.clientY-rect.top)/rect.height)*.24;
+      }} onPointerLeave={()=>{state.current.y=0;}}>
         {model?<SceneViewport id="tunnel" load={load}><Profile/></SceneViewport>:<Profile/>}
       </div>
       <div className="wrap row tunnel-controls">

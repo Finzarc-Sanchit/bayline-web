@@ -57,6 +57,15 @@ export const heroModel = resolveAsset<"models/optimized">({
 });
 
 
+export const mobileModel = resolveAsset<"models/low">({
+  path: "/assets/models/low/monolith-gt.glb",
+  attribution: "MONOLITH Motor Studio · original fictional exterior",
+  source: "scripts/tourer.mjs --low",
+  licence: "Original project geometry for the MONOLITH showroom",
+});
+
+export const tourerSource=heroModel ? {main:heroModel.path,low:mobileModel?.path} : undefined;
+
 export const studyPosters = (["champagne","glacier","garnet"] as const).map(name =>
   resolveAsset<"posters">({
     path: `/assets/posters/study-${name}.jpg`,

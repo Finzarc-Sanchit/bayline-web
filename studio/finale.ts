@@ -34,15 +34,17 @@ export async function prepareFinale(url:string,signal:AbortSignal,state:FinaleSt
     const display=new T.Group();
     display.add(car,shadow);
     scene.add(display,edge,pool);
-    let x=0;
+    let x=0,last:Configuration|undefined;
     return {
       scene,camera,
+      needsFrame:()=>last!==state.choice || Math.abs(x-(state.position-50)*.144)>.0001,
       resize(aspect){
         camera.top=10/aspect;camera.bottom=-camera.top;
         camera.updateProjectionMatrix();
       },
       update(dt){
         const {choice,position}=state;
+        last=choice;
         const target=(position-50)*.144;
         x=dt?T.MathUtils.lerp(x,target,1-Math.exp(-12*dt)):target;
         display.position.x=x;
@@ -57,7 +59,7 @@ export async function prepareFinale(url:string,signal:AbortSignal,state:FinaleSt
         }
         if(lamp) lamp.emissiveIntensity=choice.lights?1.6:0;
       },
-      dispose(){release(scene);environment.dispose();},
+      dispose(){release(scene);},
     };
   };
 }

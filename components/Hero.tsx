@@ -1,18 +1,25 @@
 ﻿"use client";
+import { modelURL, type ModelSource } from "../studio/model";
 
 import { useCallback, useLayoutEffect, useRef, type MouseEvent } from "react";
+import { preload } from "react-dom";
 import { gsap } from "gsap";
 import { SceneViewport } from "./Runtime";
 import { AssetImage } from "./AssetImage";
 
-export function Hero({ model, poster }: { model?: string; poster?: string }) {
+export function Hero({ model, poster }: { model?:ModelSource; poster?: string }) {
+  const warm=useCallback(()=>{
+    if(model && (!location.hash || location.hash==="#top")){
+      preload(modelURL(model),{as:"fetch",crossOrigin:"anonymous",fetchPriority:"high"});
+    }
+  },[model]);
   const root=useRef<HTMLElement>(null);
   const motion=useRef({x:0,y:0,light:0,approach:0});
   const deadline=useRef<number | undefined>(undefined);
   const travel=useRef<gsap.core.Timeline | null>(null);
   const load=useCallback(async (signal:AbortSignal)=>{
     const { prepareHero }=await import("../studio/hero");
-    return prepareHero(model!,motion.current,signal);
+    return prepareHero(modelURL(model!),motion.current,signal);
   },[model]);
 
   useLayoutEffect(()=>{
@@ -91,7 +98,7 @@ export function Hero({ model, poster }: { model?: string; poster?: string }) {
 
   const still=<AssetImage hero src={poster} alt="Monolith Grand Tourer in a concrete exhibition hall"/>;
   return <section ref={root} id="top" tabIndex={-1} className="hero" aria-labelledby="wordmark">
-    {model ? <SceneViewport id="hero" load={load}>{still}</SceneViewport> : still}
+    {model ? <SceneViewport id="hero" load={load} preload={warm}>{still}</SceneViewport> : still}
     <h1 id="wordmark">Monolith <span>Motor Studio</span></h1>
     <div className="wrap row caption">
       <p>Engineering meets emotion.</p>
@@ -102,4 +109,3 @@ export function Hero({ model, poster }: { model?: string; poster?: string }) {
     </div>
   </section>;
 }
-

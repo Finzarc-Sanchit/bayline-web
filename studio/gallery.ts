@@ -1,5 +1,6 @@
 ﻿import * as T from "three";
-import { acquireCar, concrete, release, softboxes } from "./studio-kit";
+import { compactDevice } from "./model";
+import { batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
 import { cameraStop, spacing, studies, type Tour } from "./exhibition";
 import type { Room } from "./registry";
 
@@ -26,8 +27,9 @@ function build(car:T.Group, tour:Tour):Room {
   }
   panel(scene,shell,10,5.1,2,48,.2,22);
   panel(scene,shell,10,3,-5.6,48,9,.2);
+  const compact=compactDevice();
   const satin=new T.MeshStandardMaterial({
-    color:0x252323,map:grain,transparent:true,opacity:.94,depthWrite:false,
+    color:0x252323,map:grain,transparent:!compact,opacity:compact?1:.94,depthWrite:compact,
     roughness:.5,metalness:.28,envMapIntensity:.06,side:T.FrontSide,
   });
   const floor=new T.Mesh(new T.PlaneGeometry(50,30),satin);
@@ -76,8 +78,12 @@ function build(car:T.Group, tour:Tour):Room {
         node.material.color.setHex(study.paint);
       }
     });
-    const mirror=vehicle.clone();
-    mirror.scale.y=-1;
+    batchPanels(bay,block);
+    if(!compact){
+      const mirror=vehicle.clone();
+      mirror.scale.y=-1;
+      display.add(mirror);
+    }
     const shadow=new T.Mesh(new T.CircleGeometry(1,48),new T.ShaderMaterial({
       transparent:true,depthWrite:false,
       vertexShader:"varying vec2 coord; void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -88,14 +94,15 @@ function build(car:T.Group, tour:Tour):Room {
     shadow.rotation.set(-Math.PI/2,vehicle.rotation.y+Math.PI/2,0);
     shadow.position.y=.003;
     shadow.renderOrder=2;
-    display.add(vehicle,mirror,shadow);
+    display.add(vehicle,shadow);
     bay.add(display);
     return {light,display,tube};
   });
 
-  let narrow=false;
+  let narrow=false, last=-1, profiles=false;
   return {
     scene,camera,
+    needsFrame:()=>last!==tour.position || profiles!==tour.profiles,
     resize(aspect) {
       camera.aspect=aspect;
       narrow=aspect<1.45;
@@ -103,6 +110,8 @@ function build(car:T.Group, tour:Tour):Room {
       camera.updateProjectionMatrix();
     },
     update() {
+      last=tour.position;
+      profiles=tour.profiles;
       const point=cameraStop(tour.position,narrow);
       camera.position.set(point.x,point.y,point.z);
       camera.lookAt(point.target,1.02,0);
@@ -115,7 +124,6 @@ function build(car:T.Group, tour:Tour):Room {
     },
     dispose() {
       release(scene);
-      environment.dispose();
       grain.dispose();
     },
   };

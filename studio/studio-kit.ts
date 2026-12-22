@@ -1,11 +1,13 @@
 ﻿import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-
-
-
 // Studio softboxes in linear radiance. Three prefilters these for rough paint and glass.
+let environment:T.DataTexture|undefined;
+let leases=0;
+
 export function softboxes() {
+  leases++;
+  if(environment)return environment;
   const w=256,h=128, data=new Float32Array(w*h*4);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
     const u=x/w,v=y/h;
@@ -18,10 +20,14 @@ export function softboxes() {
   const map=new T.DataTexture(data,w,h,T.RGBAFormat,T.FloatType);
   map.mapping=T.EquirectangularReflectionMapping;
   map.needsUpdate=true;
+  environment=map;
   return map;
 }
 
+// Clones need independent UV repeats. Three shares the underlying source.
+let grainSource:T.DataTexture|undefined;
 export function concrete() {
+  if(grainSource)return grainSource.clone();
   const size=256, bytes=new Uint8Array(size*size*4);
   let seed=19;
   const noise=()=> (seed=seed*16807%2147483647)/2147483647;
@@ -36,13 +42,44 @@ export function concrete() {
   map.minFilter=T.LinearMipmapLinearFilter;
   map.magFilter=T.LinearFilter;
   map.needsUpdate=true;
+  grainSource=map;
   return map;
 }
 
+// Group only fixed boxes with identical geometry and material, never moving parts.
+export function batchPanels(parent:T.Object3D,box:T.BoxGeometry){
+  const groups=new Map<T.Material,T.Mesh[]>();
+  for(const child of parent.children){
+    if(!(child instanceof T.Mesh) || child.geometry!==box || Array.isArray(child.material))continue;
+    const group=groups.get(child.material)??[];
+    group.push(child);
+    groups.set(child.material,group);
+  }
+  for(const [material,meshes] of groups){
+    if(meshes.length<3)continue;
+    const batch=new T.InstancedMesh(box,material,meshes.length);
+    meshes.forEach((mesh,index)=>{
+      mesh.updateMatrix();
+      batch.setMatrixAt(index,mesh.matrix);
+    });
+    parent.remove(...meshes);
+    parent.add(batch);
+  }
+}
+
 export function release(root:T.Object3D, owner=false) {
+  if(root instanceof T.Scene && environment && root.environment===environment){
+    root.environment=null;
+    if(--leases===0){
+      environment.dispose();
+      environment=undefined;
+      grainSource=undefined;
+    }
+  }
   const geometry=new Set<T.BufferGeometry>(), materials=new Set<T.Material>();
   root.traverse(node=>{
     if (!(node instanceof T.Mesh)) return;
+    if(node instanceof T.InstancedMesh)node.dispose();
     geometry.add(node.geometry);
     for(const m of [node.material].flat()) materials.add(m);
   });

@@ -1,4 +1,5 @@
 ﻿"use client";
+import { modelURL, type ModelSource } from "../studio/model";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
@@ -6,13 +7,17 @@ import type { Vehicle } from "../studio/vehicles";
 import { sample, type Sprint } from "../studio/sprint";
 import { SceneViewport } from "./Runtime";
 
+// GSAP owns the live clock.
+function resetClock(clock:Sprint){clock.elapsed=0;}
+
 const colors=["#16afcb","#ec3020","#fff9eb"];
 
-export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:string}) {
+export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:ModelSource}) {
   const [excluded,setExcluded]=useState("");
   const [reduced,setReduced]=useState(true);
   const [phase,setPhase]=useState("Ready");
   const [elapsed,setElapsed]=useState(0);
+  const root=useRef<HTMLElement>(null);
   const timeline=useRef<gsap.core.Timeline|null>(null);
   const sprint=useMemo<Sprint>(()=>({
     elapsed:0,
@@ -22,7 +27,7 @@ export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:string}) 
   }),[vehicles,excluded]);
   const load=useCallback(async(signal:AbortSignal)=>{
     const {prepareTrack}=await import("../studio/track");
-    return prepareTrack(model!,sprint,signal);
+    return prepareTrack(modelURL(model!),sprint,signal);
   },[model,sprint]);
   useEffect(()=>{
     const media=matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,7 +36,7 @@ export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:string}) 
       setReduced(media.matches);
       setPhase("Ready");
       setElapsed(0);
-      sprint.elapsed=0;
+      resetClock(sprint);
     }
     sync();
     media.addEventListener("change",sync);
@@ -45,21 +50,43 @@ export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:string}) 
 
   function start(){
     if(running){timeline.current?.progress(1);return;}
-    sprint.elapsed=0;
+    resetClock(sprint);
     setElapsed(0);
     setPhase("3");
     const sequence=gsap.timeline();
     timeline.current=sequence;
+    // React owns the phase changes. Only the changing readouts follow GSAP ticks.
+    const timer=root.current!.querySelector<HTMLElement>(".race-time")!;
+    timer.textContent="0.00 s";
+    const markers=root.current!.querySelectorAll<HTMLElement>(".race-plan i");
+    const distance=sample(Math.max(...times),best).metres;
+    const readouts=[...root.current!.querySelectorAll<HTMLElement>(".specification[data-active=true]")].map((el,i)=>({
+      el,speed:el.querySelector<HTMLElement>(".race-value span"),
+      bar:el.querySelector<HTMLElement>(".race-line div")!,
+      marker:markers[i],time:times[i],
+    }));
+    function update(){
+      timer.textContent=sprint.elapsed.toFixed(2)+" s";
+      for(const lane of readouts){
+        // On replay the result labels become speed readouts after the countdown mounts.
+        const {speed,metres}=sample(sprint.elapsed,lane.time);
+        lane.speed??=lane.el.querySelector<HTMLElement>(".race-value span");
+        const value=String(speed);
+        if(lane.speed && lane.speed.textContent!==value)lane.speed.textContent=value;
+        lane.bar.style.transform="scaleX("+speed/100+")";
+        lane.marker.style.right=4+84*metres/distance+"%";
+      }
+    }
     sequence.call(()=>setPhase("2"),[],1)
       .call(()=>setPhase("1"),[],2)
       .call(()=>setPhase("Running"),[],3)
       .to(sprint,{elapsed:Math.max(...times),duration:Math.max(...times),ease:"none",
-        onUpdate:()=>setElapsed(sprint.elapsed),
-        onComplete:()=>setPhase("Results"),
+        onUpdate:update,
+        onComplete:()=>{setElapsed(sprint.elapsed);setPhase("Results");},
       },3);
   }
 
-  return <section id="performance" data-pane="performance" className="light" tabIndex={-1} aria-labelledby="performance-title">
+  return <section ref={root} id="performance" data-pane="performance" className="light" tabIndex={-1} aria-labelledby="performance-title">
     <div className="wrap">
       <div className="race-head row">
         <div className="heading">
@@ -68,7 +95,7 @@ export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:string}) 
         </div>
         <div role="status" className="label">{results?"Results":phase}</div>
         {!reduced && <>
-          <div className="race-time" role="timer" aria-label="Elapsed time">{elapsed.toFixed(2)} s</div>
+          <div className="race-time" role="timer" aria-label="Elapsed time">{elapsed.toFixed(2)+" s"}</div>
           <button className="button" onClick={start}>{running?"Skip to results":results?"Replay":"Start comparison"}</button>
         </>}
       </div>
@@ -84,14 +111,14 @@ export function Comparison({vehicles,model}:{vehicles:Vehicle[];model?:string}) 
           const {power,topSpeedKmh:top,zeroTo100KmhSeconds:time}=spec;
           const active=id!==excluded;
           const speed=sample(elapsed,time).speed;
-          return <div key={id} className="specification">
+          return <div key={id} className="specification" data-active={active}>
             <label><input type="checkbox" checked={active} disabled={running || (!!excluded && active)}
               aria-label={"Include "+manufacturer} onChange={()=>setExcluded(active?id:"")}/>
               <i style={{background:colors[i]}}/>{manufacturer}</label>
             <a href={spec.source} aria-label={manufacturer+" "+name+" specifications"}>{name} ↗</a>
             <div className="race-value">{!active?"Excluded":results?
               (time===best?(tie?"Joint fastest":"Fastest"):"+"+(time-best).toFixed(2)+" s"):
-              <>{speed} <small>km/h</small></>}</div>
+              <><span>{speed}</span> <small>km/h</small></>}</div>
             <div className="race-line"><div style={{background:colors[i],transform:"scaleX("+(active?(results?best/time:speed/100):0)+")"}}/></div>
             <dl>
               <div className="row"><dt>0–100 km/h</dt><dd>{time} s</dd></div>

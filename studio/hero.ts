@@ -1,5 +1,6 @@
 ﻿import * as T from "three";
-import { acquireCar, release, concrete, softboxes } from "./studio-kit";
+import { compactDevice } from "./model";
+import { batchPanels, acquireCar, release, concrete, softboxes } from "./studio-kit";
 import type { Room } from "./registry";
 
 export type HeroMotion = { x: number; y: number; approach: number; light: number };
@@ -44,6 +45,13 @@ function build(car:T.Group, motion:HeroMotion):Room {
     box(3.15,3.38,-5.3,4.21,.025,.05,strip),
   ];
   box(3.15,.045,-10.5,8,.045,.05,strip);
+  // The switchable strips must remain independent of the fixed walls.
+  const fixed=new T.Group();
+  for(const panel of [...scene.children]){
+    if(panel instanceof T.Mesh && panel.material===wall) fixed.add(panel);
+  }
+  batchPanels(fixed,boxGeometry);
+  scene.add(fixed);
   const shaft=new T.SpotLight(0xffcb88,510,18,.6,.8);
   shaft.position.set(3,3.3,-6);
   shaft.target.position.set(3,1,-11);
@@ -56,12 +64,15 @@ function build(car:T.Group, motion:HeroMotion):Room {
   car.rotation.y=-Math.PI/2;
   scene.add(car);
   // A mirrored instance shares the vehicle buffers beneath a translucent satin layer.
-  const reflection=car.clone();
-  reflection.scale.y=-1;
-  scene.add(reflection);
+  const compact=compactDevice();
+  if(!compact){
+    const reflection=car.clone();
+    reflection.scale.y=-1;
+    scene.add(reflection);
+  }
   const floor=new T.Mesh(new T.PlaneGeometry(52,48),new T.MeshStandardMaterial({
     color:0x181717,map:grain,metalness:.26,roughness:.51,envMapIntensity:.042,
-    transparent:true,opacity:.937,depthWrite:false,
+    transparent:!compact,opacity:compact?1:.937,depthWrite:compact,
   }));
   floor.rotation.x=-Math.PI/2;
   floor.renderOrder=1;
@@ -105,7 +116,6 @@ function build(car:T.Group, motion:HeroMotion):Room {
     },
     dispose() {
       release(scene);
-      environment.dispose();
       grain.dispose();
     },
   };

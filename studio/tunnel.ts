@@ -1,5 +1,5 @@
 ﻿import * as T from "three";
-import { acquireCar, release, softboxes } from "./studio-kit";
+import { batchPanels, acquireCar, release, softboxes } from "./studio-kit";
 import { isolate } from "./configurator";
 import { paints, tourer, type Configuration } from "./finishes";
 import type { Room } from "./registry";
@@ -75,6 +75,7 @@ export async function prepareTunnel(url:string,signal:AbortSignal,state:TunnelSt
       panel(0,y,-3.9,28,.025,.04,light);
       panel(8.9,y,0,.04,.025,28,light);
     }
+    batchPanels(scene,block);
     const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShaderMaterial({
       uniforms:{power:{value:0}},
       vertexShader:`varying vec2 p;
@@ -118,9 +119,12 @@ export async function prepareTunnel(url:string,signal:AbortSignal,state:TunnelSt
         }`,
     }));
     scene.add(flow);
+    let previous:Configuration|undefined;
     let small=true,yaw=state.angle,reveal=0;
     return {
       scene,camera,
+      needsFrame:()=>state.intensity>0 || reveal<1 || uniforms.gain.value>.001 ||
+        previous!==state.config || Math.abs(state.angle-yaw)>.0001,
       resize(aspect){
         camera.aspect=aspect;
         const compact=aspect<1.55 || matchMedia("(pointer: coarse)").matches;
@@ -136,6 +140,7 @@ export async function prepareTunnel(url:string,signal:AbortSignal,state:TunnelSt
         key.intensity=power*1.54;rim.intensity=.3+power*2.2;
         floor.material.uniforms.power.value=power;
         const {config,intensity}=state;
+        previous=config;
         if(paint){
           paint.color.setHex(paints[config.paint].paint);
           paint.roughness=config.roughness;paint.metalness=config.metallic;
@@ -151,7 +156,7 @@ export async function prepareTunnel(url:string,signal:AbortSignal,state:TunnelSt
         camera.position.set(9*Math.sin(yaw),2.34,9*Math.cos(yaw));
         camera.lookAt(0,.96-.22*Math.sin(yaw)**4,0);camera.updateProjectionMatrix();
       },
-      dispose(){release(scene);env.dispose();},
+      dispose(){release(scene);},
     };
   };
 }

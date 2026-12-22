@@ -10,6 +10,7 @@ globalThis.FileReader = class {
     this.onloadend();
   }
 };
+const low=process.argv.includes("--low");
 const body = new T.Group();
 body.name = "Monolith_GT";
 body.rotation.y = Math.PI/2;
@@ -31,7 +32,7 @@ function add(parent,g,m) {
 }
 function line(parent,points,r,m) {
   const curve = new T.CatmullRomCurve3(points.map(p=>new V(...p)));
-  add(parent,new T.TubeGeometry(curve,points.length*3,r,6,false),m);
+  add(parent,new T.TubeGeometry(curve,points.length*(low?1:3),r,low?4:6,false),m);
 }
 function skin(rows,m,reverse=false) {
   const vertices = rows.flat(2), indices = [], n = rows[0].length;
@@ -52,7 +53,7 @@ const shoulder=x=>.784+.122*bell(x+1.5,.75)+.149*bell(x-1.47,.79)-.18*bell(x+2.4
 const deck=x=>.8+.028*x-.116*bell(x+2.44,.42);
 const axle=[-1.48,1.46];
 for(const s of [-1,1]){
-  skin(sample(216,t=>{
+  skin(sample(low?132:216,t=>{
     const x=t*4.84-2.42,w=width(x),y=shoulder(x);
     const d=Math.min(...axle.map(a=>Math.abs(x-a)));
     const cut=d<.445 ? .405+Math.sqrt(.445**2-d*d) : .125;
@@ -77,8 +78,8 @@ for(const s of [-1,1]){
     return [x,deck(x)+.004+height*(1-u**6)+.085*arch*u**4,
       s*u*(.69+.087*arch-.095*height)];
   };
-  skin(sample(64,t=>sample(18,u=>canopy(t,u))),glass,s<0);
-  skin(sample(44,v=>sample(12,u=>{
+  skin(sample(low?36:64,t=>sample(low?10:18,u=>canopy(t,u))),glass,s<0);
+  skin(sample(low?24:44,v=>sample(low?8:12,u=>{
     const t=.32+.36*v-.04*u*u*(1-2*v);
     const [x,y,z]=canopy(t,u*.79);
     return [x,y+.007,z];
@@ -94,7 +95,7 @@ for(const s of [-1,1]){
   mirror.position.set(-.638,.859,s*.958);
   line(body,[[-.61,.79,s*.77],[-.59,.847,s*.951]],.017,carbon);
   for(const a of axle){
-    const arch=sample(40,t=>{
+    const arch=sample(low?24:40,t=>{
       const x=a-.443*Math.cos(t*Math.PI);
       return [x,.405+.443*Math.sin(t*Math.PI),s*(width(x)-.011)];
     });
@@ -106,7 +107,7 @@ for(const s of [-1,1]){
 }
 for(const s of [-1,1]){
   const x=2.42*s;
-  skin(sample(36,t=>{
+  skin(sample(low?22:36,t=>{
     const u=t*2-1,z=u*width(x);
     return [[x,deck(x)+(shoulder(x)-deck(x))*u*u,z],[x+.01*s,.52,z],
       [x-.064*s,.38,z*.98],[x-.096*s,.15,z*.95],[x-.1*s,.115,z*.89]];
@@ -127,9 +128,9 @@ function batch(group) {
 }
 batch(body);
 const wheel=new T.Group();
-const ring=(r,t,z,m)=>add(wheel,new T.TorusGeometry(r,t,10,64),m).position.z=z;
+const ring=(r,t,z,m)=>add(wheel,new T.TorusGeometry(r,t,low?6:10,low?36:64),m).position.z=z;
 const disc=(r,h,z,m)=>{
-  const part=add(wheel,new T.CylinderGeometry(r,r,h,64),m);
+  const part=add(wheel,new T.CylinderGeometry(r,r,h,low?36:64),m);
   part.rotation.x=Math.PI/2;
   part.position.z=z;
 };
@@ -158,7 +159,5 @@ for(const x of axle) for(const s of [-1,1]){
   body.add(instance);
 }
 const glb=await new GLTFExporter().parseAsync(body,{binary:true});
-await writeFile("public/assets/models/optimized/monolith-gt.glb",Buffer.from(glb));
+await writeFile("public/assets/models/"+(low?"low":"optimized")+"/monolith-gt.glb",Buffer.from(glb));
 console.log(glb.byteLength,"bytes");
-
-

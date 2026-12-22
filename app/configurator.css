@@ -79,9 +79,21 @@
 
 
 
-#configurator:has([data-scene-state=built]) .studio-fallback,
-#configurator:not(:has([data-scene-state=built])) :is(.studio-tools,.properties,.headlights) { display:none }
-#configurator:not(:has([data-scene-state=built])) .finish-grid { grid-template-columns:minmax(0,620px) }
+/* Keep the final control geometry while the nearby scene is still decoding. */
+#configurator:not(:has([data-scene-state=built])) :is(.studio-tools,.properties,.headlights) {visibility:hidden}
+.studio-fallback {display:none}
+.finish-grid:not(:has(.headlights))::after {content:"";width:144px;height:44px}
+@media(prefers-reduced-motion:reduce),(scripting:none) {
+  #configurator :is(.studio-tools,.properties,.headlights),.finish-grid::after {display:none}
+  #configurator .finish-grid {grid-template-columns:minmax(0,620px)}
+  .studio-fallback {display:block}
+}
+body:has(.studio-surface[data-unavailable]) #configurator,
+#configurator:has([data-scene-state=failed]) {
+  & :is(.studio-tools,.properties,.headlights), & .finish-grid::after {display:none}
+  & .finish-grid {grid-template-columns:minmax(0,620px)}
+  & .studio-fallback {display:block}
+}
 .swatches span {transition:box-shadow var(--quick)}
 .swatches label:hover span {box-shadow:inset 0 0 0 1px var(--ivory)}
 .lens button,.model-picker button {transition:color var(--quick),background-color var(--quick)}

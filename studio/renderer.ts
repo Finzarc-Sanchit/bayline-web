@@ -9,6 +9,7 @@ class Pane {
   private build?: () => Room;
   private room?: Room;
   private aspect = 0;
+  private last?:DOMRect;
   private active = false;
   private phase: Phase = "idle";
   get state() { return this.phase; }
@@ -33,10 +34,23 @@ class Pane {
     }
   }
 
-  initialize() {
+  initialize(warmup?:WebGLRenderer) {
     this.room = this.build!();
     this.build = undefined;
     this.state = "built";
+    // Prepare the first scroll transition without drawing the hidden showroom.
+    if(warmup && this.entry.node.dataset.pane==="showroom"){
+      void warmup.compileAsync(this.room.scene,this.room.camera).catch(()=> {
+        // The normal first render can still compile on demand.
+      });
+    }
+  }
+
+  dirty(rect:DOMRect){
+    if(!this.active || !this.last)return true;
+    const {left,top,width,height}=this.last;
+    return rect.left!==left || rect.top!==top || rect.width!==width || rect.height!==height ||
+      (this.room?.needsFrame?.() ?? true);
   }
 
   draw(renderer: WebGLRenderer, rect: DOMRect, w: number, h: number, dt: number) {
@@ -53,6 +67,7 @@ class Pane {
     renderer.setScissor(x, y, Math.min(w, right) - x, Math.min(h, h - top) - y);
     renderer.clearDepth();
     renderer.render(room.scene, room.camera);
+    this.last=rect;
   }
 
   visible(value: boolean) {
@@ -78,15 +93,15 @@ class Pane {
   }
 }
 
-export function mountRenderer(canvas: HTMLCanvasElement, registry: SceneRegistry) {
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
-  if (!context || context.isContextLost()) return;
+export function mountRenderer(canvas: HTMLCanvasElement, registry: SceneRegistry, context: WebGL2RenderingContext) {
   const renderer = new WebGLRenderer({ canvas, context, alpha: true });
   renderer.autoClear = false;
   const panes = new Map<Registration, Pane>();
+  const header=document.querySelector('header');
   const coarse = matchMedia("(pointer: coarse)");
   const quality = new Resolution();
   let lost = false;
+  let lastCount=0;
   let width = 0, height = 0, ratio = 0;
 
   function sync() {
@@ -126,11 +141,12 @@ export function mountRenderer(canvas: HTMLCanvasElement, registry: SceneRegistry
     if (lost || document.hidden) return;
     // Batch reads before touching renderer state or poster visibility.
     const w = document.documentElement.clientWidth, h = window.innerHeight;
+    const covered=header?.offsetHeight??0;
     const boxes = Array.from(panes.values(), pane => ({
       pane, rect: pane.entry.node.getBoundingClientRect(),
     }));
     const visible = boxes.filter(({rect: r}) => r.width && r.height &&
-      r.right > 0 && r.left < w && r.bottom > 0 && r.top < h);
+      r.right > 0 && r.left < w && r.bottom > covered+.5 && r.top < h-.5);
     const warm = boxes.filter(({rect: r}) => r.width && r.height &&
       r.right > 0 && r.left < w && r.bottom > -h / 2 && r.top < h * 1.5);
     const queue = [...visible, ...warm];
@@ -138,14 +154,19 @@ export function mountRenderer(canvas: HTMLCanvasElement, registry: SceneRegistry
     if (next) void next.pane.load();
     const ready = queue.find(({pane}) => pane.state === "ready");
     if (ready) {
-      try { ready.pane.initialize(); }
+      try { ready.pane.initialize(!coarse.matches && ready.rect.top>=h ? renderer : undefined); }
       catch (error) { ready.pane.fail(error); }
     }
-    if (!visible.some(({pane}) => pane.state === "built")) {
+    const live=visible.filter(({pane})=>pane.state==="built");
+    if (!live.length) {
       if (!canvas.hidden) pause();
       return;
     }
-    const cap = Math.min(devicePixelRatio, coarse.matches ? 1.5 : 2, Math.sqrt(8e6 / (w * h)));
+    const cap = Math.min(devicePixelRatio, coarse.matches ? 1.25 : 2, Math.sqrt(8e6 / (w * h)));
+    // Clear and redraw the whole shared surface when any view changes. A stable
+    // presentation needs no submissions, including when the renderer is idle.
+    if(!canvas.hidden && width===w && height===h && ratio<=cap &&
+      live.length===lastCount && !live.some(({pane,rect})=>pane.dirty(rect)))return;
     const dpr = quality.sample(cap, canvas.hidden ? 0 : ms);
     if (w !== width || h !== height || ratio !== dpr) {
       width = w;
@@ -159,14 +180,14 @@ export function mountRenderer(canvas: HTMLCanvasElement, registry: SceneRegistry
     renderer.clear();
     renderer.setScissorTest(true);
     const drawn = new Set<Pane>();
-    for (const {pane, rect} of visible) {
-      if (pane.state !== "built") continue;
+    for (const {pane, rect} of live) {
       try {
         pane.draw(renderer, rect, w, h, Math.min(ms, 50) / 1000);
         drawn.add(pane);
       } catch (error) { pane.fail(error); }
     }
     if (renderer.getContext().isContextLost()) return pause();
+    lastCount=drawn.size;
     canvas.hidden = !drawn.size;
     panes.forEach(pane => pane.visible(drawn.has(pane)));
   }

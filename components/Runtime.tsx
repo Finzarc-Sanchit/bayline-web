@@ -6,14 +6,14 @@ import type { mountRenderer } from "../studio/renderer";
 
 const RegistryContext = createContext<SceneRegistry | null>(null);
 
-export function SceneViewport({ id, load, children }: {
-  id: string; load: SceneLoader; children: ReactNode;
+export function SceneViewport({ id, load, children, preload }: {
+  id: string; load: SceneLoader; children: ReactNode; preload?:()=>void;
 }) {
   const registry = useContext(RegistryContext);
   const node = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (registry && node.current) return registry.register({ node: node.current, load });
-  }, [registry, load]);
+    if (registry && node.current) return registry.register({ node: node.current, load, preload });
+  }, [registry, load, preload]);
   return <div ref={node} data-pane={id} className="scene-viewport">
     <div className="scene-poster">{children}</div>
   </div>;
@@ -27,7 +27,7 @@ export function Runtime({ children }: { children: ReactNode }) {
     const surface = canvas.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const fine = matchMedia("(pointer: fine)");
-    let manager: ReturnType<typeof mountRenderer>;
+    let manager: ReturnType<typeof mountRenderer> | undefined;
     let pending = false;
     let failed = false;
     let disposed = false;
@@ -52,9 +52,17 @@ export function Runtime({ children }: { children: ReactNode }) {
       if (failed || pending) return;
       pending = true;
       try {
+        // Probe the real shared canvas before downloading the renderer bundle.
+        const context=surface.getContext("webgl2",{alpha:true,antialias:true});
+        if(!context || context.isContextLost()){
+          failed=true;
+          surface.toggleAttribute("data-unavailable",true);
+          return;
+        }
+        for(const entry of registry.entries) entry.preload?.();
         const { mountRenderer } = await import("../studio/renderer");
         if (disposed || reduced.matches || !registry.entries.size) return;
-        manager = mountRenderer(surface, registry);
+        manager = mountRenderer(surface, registry, context);
         failed = !manager;
         surface.toggleAttribute("data-unavailable", failed);
       } catch (error) { fail(error); }
@@ -67,13 +75,18 @@ export function Runtime({ children }: { children: ReactNode }) {
       stopClock = undefined;
       void syncScenes();
       if (reduced.matches) return;
-      const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
-        import("gsap"), import("gsap/ScrollTrigger"), import("lenis"),
+      const [{ gsap }, desktop] = await Promise.all([
+        import("gsap"),
+        fine.matches ? Promise.all([import("gsap/ScrollTrigger"),import("lenis")]) : null,
       ]);
       if (disposed || token !== generation) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const scroll = fine.matches ? new Lenis({ autoRaf: false, anchors: { immediate: true } }) : null;
-      scroll?.on("scroll", ScrollTrigger.update);
+      const Lenis=desktop?.[1].default;
+      const scroll=Lenis ? new Lenis({autoRaf:false, anchors:{immediate:true}}) : null;
+      if(desktop && scroll){
+        const {ScrollTrigger}=desktop[0];
+        gsap.registerPlugin(ScrollTrigger);
+        scroll.on("scroll",ScrollTrigger.update);
+      }
       function tick(seconds: number, ms: number) {
         if (document.hidden) return;
         scroll?.raf(seconds * 1000);
@@ -88,13 +101,13 @@ export function Runtime({ children }: { children: ReactNode }) {
     }
 
     const restart = () => { void syncClock().catch(fail); };
-    registry.onChange = syncScenes;
+    registry.listen(syncScenes);
     reduced.addEventListener("change", restart);
     fine.addEventListener("change", restart);
     restart();
     return () => {
       disposed = true;
-      registry.onChange = undefined;
+      registry.listen(undefined);
       reduced.removeEventListener("change", restart);
       fine.removeEventListener("change", restart);
       stopClock?.();
@@ -107,5 +120,3 @@ export function Runtime({ children }: { children: ReactNode }) {
     {children}
   </RegistryContext.Provider>;
 }
-
-

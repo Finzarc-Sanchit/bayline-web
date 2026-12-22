@@ -1,4 +1,5 @@
 ﻿"use client";
+import { modelURL, type ModelSource } from "../studio/model";
 
 import { useCallback, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { SceneViewport } from "./Runtime";
@@ -15,7 +16,7 @@ function distance(points:Map<number,Point>) {
 }
 function clamp(value:number,min:number,max:number){return Math.max(min,Math.min(max,value));}
 
-function Studio({url,posters}:{url:string;posters:(string | undefined)[]}) {
+function Studio({url,posters}:{url:ModelSource;posters:(string | undefined)[]}) {
   const {choice,change}=useConfiguration();
   const current=useRef(choice);
   useLayoutEffect(()=>{current.current=choice;},[choice]);
@@ -26,7 +27,7 @@ function Studio({url,posters}:{url:string;posters:(string | undefined)[]}) {
   const [lamps,setLamps]=useState(false);
   const load=useCallback(async(signal:AbortSignal)=>{
     const {prepareStudio}=await import("../studio/configurator");
-    return prepareStudio(url,signal,camera.current,()=>current.current,setLamps);
+    return prepareStudio(modelURL(url),signal,camera.current,()=>current.current,setLamps);
   },[url]);
 
   function magnify(next:number) {
@@ -110,7 +111,7 @@ function Studio({url,posters}:{url:string;posters:(string | undefined)[]}) {
 }
 
 export function Configurator({model,posters,vehicles}:{
-  model?:string; posters:(string | undefined)[]; vehicles:Vehicle[];
+  model?:ModelSource; posters:(string | undefined)[]; vehicles:Vehicle[];
 }) {
   const {choice,change}=useConfiguration();
   const selected=vehicles.find(v=>v.id===choice.vehicle);

@@ -43,7 +43,7 @@ Each row applies separately to all three vehicles. Missing means no file and no 
 
 ### Original Grand Tourer geometry
 
-Available at public/assets/models/optimized/monolith-gt.glb. The 804,204-byte GLB contains 58,908 triangles including wheel instances. It is a fictional exterior without a detailed cabin. Source geometry and materials are authored directly in scripts/tourer.mjs for MONOLITH. No reference screenshots, third-party meshes, manufacturer branding or external textures are embedded. The scene uses the same lightweight file on desktop and mobile. Budget for this concept is 1 MB and 60,000 triangles.
+Available at public/assets/models/optimized/monolith-gt.glb. The 804,204-byte GLB contains 58,908 triangles including wheel instances. It is a fictional exterior without a detailed cabin. Source geometry and materials are authored directly in scripts/tourer.mjs for MONOLITH. No reference screenshots, third-party meshes, manufacturer branding or external textures are embedded. Compact devices use public/assets/models/low/monolith-gt.glb (342,300 bytes, 23,628 triangles), generated with `node scripts/tourer.mjs --low` from the same source and material names. Budget for this concept is 1 MB and 60,000 triangles.
 
 The procedural concrete texture, environment radiance, lighting and room geometry are generated in studio/hero.ts. No HDRI or showroom GLB is downloaded. The missing inventory above applies to the separate production vehicle proposals.
 

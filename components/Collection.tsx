@@ -1,4 +1,5 @@
 ﻿"use client";
+import { modelURL, type ModelSource } from "../studio/model";
 
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { hex, paints, tourer } from "../studio/finishes";
@@ -9,14 +10,14 @@ import { useConfiguration } from "./Configuration";
 import { Figures } from "./Exhibition";
 
 export function Collection({model,posters,vehicles}:{
-  model?:string;posters:(string|undefined)[];vehicles:Vehicle[];
+  model?:ModelSource;posters:(string|undefined)[];vehicles:Vehicle[];
 }){
   const {choice,change}=useConfiguration();
   const config=useRef(choice);
   useLayoutEffect(()=>{config.current=choice;},[choice]);
   const load=useCallback(async(signal:AbortSignal)=>{
     const {preparePavilion}=await import("../studio/pavilion");
-    return preparePavilion(model!,signal,()=>config.current);
+    return preparePavilion(modelURL(model!),signal,()=>config.current);
   },[model]);
   const paint=paints[choice.paint];
   const poster=<AssetImage src={posters[choice.paint]} alt={paint.name+" Grand Tourer exhibition preview"}/>;

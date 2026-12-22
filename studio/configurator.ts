@@ -67,9 +67,12 @@ export async function prepareStudio(url:string, signal:AbortSignal, target:Camer
     const pose={...target}, tint=new T.Color();
     const original=lamps?.color.clone();
     const off=new T.Color(0x28272a);
-    let width=7, initial=true;
+    let width=7, initial=true, last:Configuration|undefined, settling=0;
     return {
       scene,camera,
+      needsFrame:()=>last!==settings() || settling>0 ||
+        Math.abs(Math.sin((target.yaw-pose.yaw)/2))>.00005 ||
+        Math.abs(target.pitch-pose.pitch)>.0001 || Math.abs(target.zoom-pose.zoom)>.0001,
       resize(aspect) {
         camera.aspect=aspect;
         width=Math.max(aspect<1.25 ? 6.35 : 7,aspect*2.83);
@@ -78,6 +81,8 @@ export async function prepareStudio(url:string, signal:AbortSignal, target:Camer
         const amount=initial?1:1-Math.exp(-10*dt);
         initial=false;
         const config=settings();
+        settling=last!==config ? .95 : Math.max(0,settling-dt);
+        last=config;
         paint.color.lerp(tint.setHex(paints[config.paint].paint),amount);
         paint.metalness=T.MathUtils.lerp(paint.metalness,config.metallic,amount);
         paint.roughness=T.MathUtils.lerp(paint.roughness,config.roughness,amount);
@@ -103,7 +108,7 @@ export async function prepareStudio(url:string, signal:AbortSignal, target:Camer
         camera.position.set(horizontal*Math.sin(pose.yaw),.66+radius*Math.sin(pose.pitch),horizontal*Math.cos(pose.yaw));
         camera.lookAt(0,.59,0);
       },
-      dispose(){ release(scene);environment.dispose(); },
+      dispose(){ release(scene); },
     };
   };
 }

@@ -1,4 +1,5 @@
 ﻿"use client";
+import { modelURL, type ModelSource } from "../studio/model";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { chapters } from "../studio/chapters";
@@ -15,7 +16,7 @@ function Silhouette(){
   </svg>;
 }
 
-function Finale({model}:{model?:string}){
+function Finale({model}:{model?:ModelSource}){
   const {choice}=useConfiguration();
   const state=useRef<FinaleState>({choice,position:50});
   const [interactive,setInteractive]=useState(false);
@@ -29,7 +30,7 @@ function Finale({model}:{model?:string}){
   },[]);
   const load=useCallback(async(signal:AbortSignal)=>{
     const {prepareFinale}=await import("../studio/finale");
-    return prepareFinale(model!,signal,state.current);
+    return prepareFinale(modelURL(model!),signal,state.current);
   },[model]);
   return <div className="finale">
     <svg className="finale-type" aria-hidden="true" viewBox="0 0 1200 158">
@@ -51,7 +52,7 @@ function Finale({model}:{model?:string}){
   </div>;
 }
 
-export function Footer({model}:{model?:string}){
+export function Footer({model}:{model?:ModelSource}){
   const credits=useRef<HTMLDialogElement>(null);
   return <footer className="studio-footer">
     <div className="wrap">

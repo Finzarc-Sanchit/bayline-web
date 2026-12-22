@@ -1,5 +1,5 @@
 ﻿import * as T from "three";
-import { acquireCar, concrete, release, softboxes } from "./studio-kit";
+import { batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
 import { isolate } from "./configurator";
 import { paints, tourer, type Configuration } from "./finishes";
 import type { Room } from "./registry";
@@ -64,6 +64,7 @@ export async function preparePavilion(url:string,signal:AbortSignal,settings:()=
       for(let i=0;i<9;i++) panel(2+side*(4+i*.17),1.6,-3.55,.07,3.2,.4,bronze);
       for(let i=0;i<6;i++) panel(2+side*(6+i*2),2,-3.79,.02,5,.02,bronze);
     }
+    batchPanels(scene,box);
     const floor=new T.Mesh(new T.PlaneGeometry(65,65),new T.ShaderMaterial({
       uniforms:{evening:{value:0},lamps:{value:0}},
       vertexShader:`varying vec2 p;
@@ -84,8 +85,10 @@ export async function preparePavilion(url:string,signal:AbortSignal,settings:()=
     }));
     floor.rotation.x=-Math.PI/2;scene.add(floor);
     const tint=new T.Color();
+    let last:Configuration|undefined,settling=0;
     return {
       scene,camera,
+      needsFrame:()=>last!==settings() || settling>0,
       resize(aspect){
         camera.aspect=aspect;
         camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.max(6.65/aspect,2.78)/20));
@@ -95,6 +98,8 @@ export async function preparePavilion(url:string,signal:AbortSignal,settings:()=
       },
       update(dt,progress){
         const t=dusk(progress,camera.aspect),config=settings();
+        settling=last!==config && dt ? 1 : Math.max(0,settling-dt);
+        last=config;
         const beam=config.lights?T.MathUtils.smoothstep(t,.28,.88):0;
         sky.uniforms.evening.value=t;
         strip.color.copy(day).lerp(amber,t);
@@ -113,7 +118,7 @@ export async function preparePavilion(url:string,signal:AbortSignal,settings:()=
           paint.roughness=config.roughness;
         }
       },
-      dispose(){release(scene);env.dispose();grain.dispose();},
+      dispose(){release(scene);grain.dispose();},
     };
   };
 }

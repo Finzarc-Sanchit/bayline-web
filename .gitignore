@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 .next/
 .study/
 test-results/
@@ -8,3 +8,5 @@ next-env.d.ts
 .env*
 references/
 *.pdf
+
+.vercel/

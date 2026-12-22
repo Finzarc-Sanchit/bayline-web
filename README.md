@@ -2,6 +2,38 @@
 
 Run `npm ci` with Node 22 and then `npm run dev`. For verification run `npm run build`, `npm run typecheck`, then `npm test` with Google Chrome installed. Tests start their own production server on port 3198.
 
+## Release and deployment
+
+From the project root with Node 22 and npm, run the following commands. Open http://localhost:3000 after starting the development server. Stop it before running the production checks.
+
+```sh
+npm ci
+npm run dev
+```
+
+```sh
+npm run lint
+npm run typecheck
+npm run build
+npm test -- --workers=2
+npm start
+```
+
+The tests require the Chrome channel and a free port 3198. The layout matrix runs at 1920 x 1080, 1440 x 900, 1366 x 768, 1280 x 720, 768 x 1024, 820 x 1180, 390 x 844 and 844 x 390. Interaction tests use dedicated browser contexts. Repeat the touch checks on physical iOS and Android devices before a public launch.
+
+### Vercel
+
+1. Commit the lockfile, source and all cleared files in `public/assets`, including both Grand Tourer GLBs. Exclude source references, environment files and build output.
+2. Import this directory as the Vercel project root. Select Next.js and Node 22.x. Use `npm ci` for installation, `npm run build` for the Webpack production build and the default Next.js output setting.
+3. Set `SITE_URL` to the public HTTPS origin including the scheme, without a path. The build falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`, then localhost. Rebuild after a domain change. No credentials, database or booking service are required.
+4. Deploy a preview. Verify the canonical URL, Open Graph and Twitter image URLs, favicon, static asset responses and navigation from a direct chapter link. Check the demo pass download, reduced motion and disabled WebGL. Promote only after reviewing the preview and asset rights.
+
+### Architecture and limitations
+
+The App Router page resolves the local asset inventory at build time. Client components register lazy scene factories in `studio/registry.ts`. A shared canvas and GSAP ticker coordinate camera updates, scissor rendering and desktop scrolling. The configuration provider persists vehicle and finish preferences locally. The form only validates in the browser and produces a demonstration SVG. No booking is sent.
+
+The Grand Tourer is the available interactive concept. Porsche, Ferrari and Lamborghini entries are specification profiles pending licensed assets. Comparison cars are illustrative. The airflow has no measured CFD data. There are no production video clips. Original Grand Tourer renders supply the social preview and configurator stills. The project-generated editorial images, models and fonts are credited in the footer and [asset register](ASSETS.md).
+
 ## Foundation
 
 The App Router page serves a fictional Grand Tourer exhibition with five AI-generated WebP stills and an original airflow illustration without JavaScript. The route loading boundary only appears during pending navigation. The proposed collection uses manufacturer figures and separate asset records. See [the asset register](ASSETS.md) for sources, budgets and availability.
@@ -82,7 +114,7 @@ Open [/render-test](http://localhost:3000/render-test) in development. Two indep
 - Each Room owns a camera, scene, resize(aspect), update(deltaSeconds, progress) and dispose(). Progress runs from 0 at viewport entry to 1 at exit. Delta is zero on entry and capped at 50 ms. Dispose geometries, textures, materials, targets and listeners you own. Release shared resources only after their last consumer.
 - GSAP drives one application ticker. Lenis uses that clock for fine pointers and forwards scroll events to ScrollTrigger. Touch scrolling stays native. No scene should own a renderer, requestAnimationFrame loop or ticker.
 - The manager measures all panes first. Visible panes take priority within a half-screen preload margin. At most one load starts and one ready room builds per tick. Off-screen rooms remain resident without drawing until unregistered. The data-scene-state attribute reports loading, ready, built or failed. Only successfully drawn panes receive data-rendered.
-- Resolution is capped at 2× desktop, 1.5× coarse pointer and eight million pixels. Sustained slow frames reduce DPR in quarter steps. Recovery requires a longer run of fast frames.
+- Resolution is capped at 2× desktop, 1.25× coarse pointer and eight million pixels. Sustained slow frames reduce DPR in quarter steps. Recovery requires a longer run of fast frames.
 - Posters render on the server and remain available during loading, unsupported WebGL, reduced motion, failed setup and context loss. Three restores GL state before the next draw. Use normal Three-managed resources so they can be re-uploaded.
 
 ## Visual system
@@ -105,3 +137,7 @@ Use app/tokens.css for global values and app/globals.css for layout and controls
 - Confirm enquiry fields, privacy copy, delivery endpoint and success/error handling before collecting contact details.
 
 The local Manrope and Archivo packages include their font licenses. The reference screenshots are study material only.
+
+## Performance audit
+
+See [PERFORMANCE.md](PERFORMANCE.md) for measured production results, limitations and reproduction instructions. Regenerate the compact Grand Tourer with `node scripts/tourer.mjs --low`.

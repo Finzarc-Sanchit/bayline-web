@@ -1,5 +1,5 @@
 ﻿import * as T from "three";
-import { acquireCar, concrete, release, softboxes } from "./studio-kit";
+import { batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
 import type { Room } from "./registry";
 import { sample, type Sprint } from "./sprint";
 
@@ -40,6 +40,7 @@ function track(marker:T.Group,sprint:Sprint):Room {
   for(let i=1;i<sprint.lanes.length;i++)
     for(let x=-100;x<40;x+=5) line(x,i*pitch-edge,2.8,.085);
 
+  batchPanels(scene,box);
   const shadow=new T.ShaderMaterial({
     transparent:true,depthWrite:false,
     vertexShader:"varying vec2 p; void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -64,11 +65,13 @@ function track(marker:T.Group,sprint:Sprint):Room {
     return lane;
   });
 
-  let aspect=1;
+  let aspect=1, last=-1;
   return {
     scene,camera,
+    needsFrame:()=>last!==sprint.elapsed,
     resize(value){aspect=value;},
     update(){
+      last=sprint.elapsed;
       const distances=sprint.lanes.map(l=>sample(sprint.elapsed,l.time).metres);
       cars.forEach((car,i)=>car.position.x=-distances[i]);
       const front=Math.max(...distances), back=Math.min(...distances);
@@ -87,6 +90,6 @@ function track(marker:T.Group,sprint:Sprint):Room {
       camera.right=height*aspect; camera.left=-camera.right;
       camera.updateProjectionMatrix();
     },
-    dispose(){release(scene);sky.dispose();asphalt.dispose();},
+    dispose(){release(scene);asphalt.dispose();},
   };
 }

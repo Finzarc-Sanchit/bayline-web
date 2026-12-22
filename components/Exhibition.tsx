@@ -1,4 +1,5 @@
 ﻿"use client";
+import { modelURL, type ModelSource } from "../studio/model";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
@@ -24,7 +25,7 @@ export function Figures({profile}:{profile:Profile}) {
 }
 
 export function Exhibition({model,posters,vehicles}:{
-  model?:string; posters:(string | undefined)[]; vehicles:Profile[];
+  model?:ModelSource; posters:(string | undefined)[]; vehicles:Profile[];
 
 }) {
   const route=useRef<HTMLElement>(null);
@@ -38,7 +39,7 @@ export function Exhibition({model,posters,vehicles}:{
   const {change}=useConfiguration();
   const load=useCallback(async(signal:AbortSignal)=>{
     const {prepareGallery}=await import("../studio/gallery");
-    return prepareGallery(model!,tour.current,signal);
+    return prepareGallery(modelURL(model!),tour.current,signal);
   },[model]);
 
   function bounds() {

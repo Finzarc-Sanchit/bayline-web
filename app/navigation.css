@@ -59,6 +59,7 @@ dialog { border:0; max-height:none; max-width:none; overscroll-behavior:contain 
   text-transform:uppercase; letter-spacing:-.035em;
 }
 .entry .label { font-variant-numeric:tabular-nums; letter-spacing:.24em }
+.entry .label span:last-child {width:6ch;text-align:right}
 .track { margin:var(--s4) 0 var(--s3); height:1px; background:var(--graphite) }
 .track span {
   display:block; height:100%; transform-origin:left; background:var(--champagne);
