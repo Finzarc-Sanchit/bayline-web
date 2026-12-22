@@ -11,6 +11,7 @@ export function AssetImage({ src, alt, hero = false }: {
       Image unavailable
     </span>;
   }
+  // eslint-disable-next-line @next/next/no-img-element -- Precompressed local URL shared with preload and decode checks.
   return <img src={src} alt={alt} loading={hero ? "eager" : "lazy"}
     fetchPriority={hero ? "high" : "auto"} width={hero ? 1672 : 832} height={hero ? 941 : 466}
     ref={image => {

@@ -17,6 +17,7 @@ export function ConfigurationProvider({ids,children}:{ids:string[];children:Reac
         Number.isInteger(data.paint) && paints[data.paint] &&
         Number.isFinite(data.metallic) && data.metallic>=0 && data.metallic<=1 &&
         Number.isFinite(data.roughness) && data.roughness>=.08 && data.roughness<=.85 &&
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore local preferences after hydration.
         typeof data.lights==="boolean") setChoice(data);
     } catch { /* Private browsing can disable storage. */ }
     setReady(true);

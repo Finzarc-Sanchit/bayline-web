@@ -95,6 +95,10 @@ test("missing WebGL retains both posters", async ({page}) => {
 test("distant panes preload only on approach and draw only on entry", async ({page}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/render-test");
+  // Exercise the hydrated registry before changing the OS preference.
+  await page.getByRole("button",{name:"Unmount test scenes"}).click();
+  await page.getByRole("button",{name:"Mount test scenes",exact:true}).click();
+  await expect(page.locator(".scene-poster:visible")).toHaveCount(2);
   await page.addStyleTag({ content: "[data-pane=overhead] { margin-top: 160vh }" });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("[data-pane=front][data-rendered]")).toHaveCount(1);

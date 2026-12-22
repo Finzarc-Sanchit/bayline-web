@@ -42,6 +42,7 @@ export function Preloader() {
     const panel = dialog.current!;
     if (location.hash || window.scrollY > 0) {
       window.dispatchEvent(new Event("studio:reveal"));
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Skip before paint at restored positions.
       setDone(true);
       return;
     }

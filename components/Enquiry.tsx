@@ -81,13 +81,14 @@ export function Enquiry({vehicles,posters}:{vehicles:Vehicle[];posters:(string|u
   const form=useRef<HTMLFormElement>(null);
   const picker=useRef<HTMLSelectElement>(null);
   useEffect(()=>{
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Local date is unavailable during static rendering.
     setToday(localDate());
     const clear=()=>form.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input,textarea")
       .forEach(control=>{control.value="";});
     window.addEventListener("pagehide",clear);
     return ()=>window.removeEventListener("pagehide",clear);
   },[]);
-  useEffect(()=>{setPass(null);},[vehicle,paint]);
+  if(pass && (pass.vehicle!==vehicle || pass.paint!==paint)) setPass(null);
 
   function field(id:Field){
     return form.current!.querySelector<HTMLInputElement>("#drive-"+id)!;
