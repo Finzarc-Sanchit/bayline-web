@@ -1,0 +1,61 @@
+﻿#performance {padding-block:var(--chapter-space);font-variant-numeric:tabular-nums}
+.race-head {margin-bottom:20px}
+.race-head .heading {margin:0 auto 0 0}
+.race-head h2 {font-size:var(--chapter);margin-top:10px}
+.race-head .button {background:var(--ink);color:var(--surface);min-width:200px}
+.race-head .button:hover {background:var(--accent)}
+.race-time {font:500 clamp(20px,2vw,38px) var(--display);min-width:4em;font-variant-numeric:tabular-nums}
+.race-track {position:relative;height:clamp(230px,38svh,540px);background:#363637}
+.race-track .scene-viewport {height:100%}
+.race-track strong {position:absolute;inset:0;display:grid;place-items:center;z-index:2;color:white;background:#14131170;font:550 9rem var(--display)}
+.race-plan {display:grid;height:100%;padding:3%}
+.race-plan div {position:relative;border-block:1px dashed #ffffff75}
+.race-plan i {position:absolute;top:35%;height:30%;width:8%;border-radius:3px}
+.race-note {color:var(--muted);font-size:.8rem;margin:12px 0}
+.race-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.specification label {display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font-size:.86rem}
+.specification input {margin:0;width:16px;height:16px;accent-color:var(--ink)}
+.specification i {width:18px;height:10px;border:1px solid #0002;transform:skewX(-18deg)}
+.specification a {font:520 clamp(18px,2vw,38px) var(--display);letter-spacing:-.04em;text-transform:none;justify-content:start}
+.race-value {font:500 clamp(18px,1.6vw,32px) var(--display);font-variant-numeric:tabular-nums;margin-block:6px}
+.race-value small {font-size:.7rem}
+.race-line {background:#0002;margin-bottom:8px}
+.race-line div {height:4px;transform-origin:left;box-shadow:inset 0 0 0 1px #0002}
+.specification .row {font-size:clamp(14px,1vw,18px);padding-block:7px}
+.specification dd {color:inherit}
+@media(max-width:800px){
+  .race-head {display:grid;grid-template-columns:1fr auto;gap:12px}
+  .race-head .heading {grid-area:1/1/2/-1}
+  .race-head [role=status] {grid-area:1/2;align-self:start}
+  .race-head h2 {white-space:nowrap}
+  .race-head .button {min-width:0;letter-spacing:.07em;padding:10px}
+  .race-head [role=status] {justify-self:end}
+  .race-head .label {text-align:right}
+  .race-head .heading .label {text-align:left}
+  .race-track {height:clamp(200px,28svh,370px)}
+  .race-grid {gap:10px}
+  .specification label {font-size:clamp(10px,2.7vw,13px);gap:4px}
+  .specification input {width:13px;height:13px}
+  .specification i {width:7px}
+  .specification a {font-size:clamp(14px,3.6vw,18px);line-height:1.15}
+  .specification .row {display:block;font-size:11px}
+  .specification dt {min-height:2.35em;line-height:1.15}
+  .specification dd {font-size:14px}
+  .race-value {font-size:clamp(13px,3.5vw,18px)}
+  .race-note {font-size:12px;line-height:1.45}
+}
+@media(max-width:380px){.specification i {display:none}}
+.specification label:has(input:disabled) {cursor:default}
+.specification:has(input:not(:checked)) .race-value {color:var(--muted)}
+@media(max-width:480px){
+  .race-head .button {font-size:.655rem}
+  .race-grid {gap:8px}
+  .specification a {font-size:clamp(.86rem,3.85vw,1rem);text-wrap:balance}
+  .specification label {font-size:clamp(.625rem,2.85vw,.78rem)}
+  .specification .row {font-size:.735rem}
+  .specification .row:not(:nth-child(2)) dt {min-height:1.4em}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .race-head {display:flex;margin-bottom:12px}
+  .race-track {height:54svh}
+}

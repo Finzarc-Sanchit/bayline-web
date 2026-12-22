@@ -1,0 +1,59 @@
+﻿:root {
+  color-scheme: dark;
+  --obsidian: #100f0e;
+  --graphite: #22211f;
+  --titanium: #bcb8b1;
+  --champagne: #e6c79e;
+  --bronze: #724b28;
+  --ivory: #f6f3ec;
+  --paper: #edeae3;
+  --display: "Archivo Variable", sans-serif;
+  --body: "Manrope Variable", sans-serif;
+  --wordmark: clamp(2rem, 11.8vw, 15rem);
+  --title: clamp(2.4rem, 5.6vw, 7rem);
+  --subtitle: clamp(1.5rem, 2.8vw, 4rem);
+  --copy: clamp(1rem, 1.22vw, 1.35rem);
+  --micro: clamp(.6875rem,.81vw,.84rem);
+  --chapter: clamp(2.5rem,5.55vw,6.25rem);
+  --chapter-space: clamp(32px,5svh,80px);
+  --hairline: color-mix(in srgb,currentColor 22%,transparent);
+  --s1: .25rem;
+  --s2: .5rem;
+  --s3: 1rem;
+  --s4: 1.5rem;
+  --s5: 2rem;
+  --s6: 3rem;
+  --s7: 4rem;
+  --section: clamp(4rem, 8vw, 10rem);
+  --gutter: clamp(1.25rem, 4.5vw, 7rem);
+  --gap: clamp(1rem, 2vw, 2.5rem);
+  --width: 108rem;
+  --measure: 38ch;
+  --columns: 12;
+  --quick: 140ms;
+  --standard: 320ms;
+  --cinematic: 900ms;
+  --ease-out: cubic-bezier(.2,.65,.3,1);
+  --ease-in-out: cubic-bezier(.65,0,.35,1);
+}
+:root,.dark {
+  --surface: var(--obsidian);
+  --ink: var(--ivory);
+  --muted: var(--titanium);
+  --accent: var(--champagne);
+}
+.light {
+  color-scheme: light;
+  --surface: var(--paper);
+  --ink: var(--obsidian);
+  --muted: #595652;
+  --accent: var(--bronze);
+}
+@media(max-width: 960px) { :root { --columns: 8 } }
+@media(max-width: 640px) { :root { --columns: 4 } }
+@media(prefers-reduced-motion: reduce) {
+  :root { --quick: 0ms; --standard: 0ms; --cinematic: 0ms }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  :root {--chapter:clamp(28px,8.5svh,42px);--chapter-space:16px}
+}

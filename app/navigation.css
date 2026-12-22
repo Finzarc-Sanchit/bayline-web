@@ -1,0 +1,92 @@
+﻿:root { --bar:clamp(76px,10svh,100px) }
+html { scroll-padding-top:var(--bar) }
+html:has(dialog[open]) { overflow:hidden }
+header {
+  position:fixed; z-index:5; inset:0 0 auto;
+  color:var(--ink);
+  transition:color var(--quick),background-color var(--standard) var(--ease-out);
+}
+header[data-scrolled=true] {
+  background-color:color-mix(in srgb,var(--surface) 96%,transparent);
+  backdrop-filter:blur(16px);
+}
+header>.wrap { height:var(--bar); border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent) }
+.brand { font:640 clamp(.78rem,1.1vw,1.25rem)/1 var(--display); letter-spacing:.1em; font-stretch:115%; gap:12px }
+.highlights { display:flex; gap:clamp(18px,2.8vw,60px) }
+.highlights a { position:relative }
+.highlights a::after {
+  content:""; position:absolute; bottom:3px; height:1px; inset-inline:0;
+  background:currentColor; transform:scaleX(0); transform-origin:left;
+  transition:transform var(--standard) var(--ease-out);
+}
+.highlights a:is(:hover,[aria-current])::after { transform:scaleX(1) }
+.actions { gap:var(--s4) }
+.actions a { padding-inline:var(--s3); border:1px solid color-mix(in srgb,currentColor 55%,transparent) }
+.actions a:is(:hover,[aria-current]) { background:var(--ink); color:var(--surface) }
+.actions a span { font-size:1rem }
+.actions button { min-width:44px }
+.bars { width:26px; height:8px; border-block:1px solid }
+dialog { border:0; max-height:none; max-width:none; overscroll-behavior:contain }
+#menu {
+  margin:0 0 0 auto; width:min(100%,29rem); height:100dvh;
+  padding:var(--s4) clamp(20px,4vw,48px) max(var(--s5),env(safe-area-inset-bottom));
+}
+#menu::backdrop { background:#000a }
+#menu nav { margin-top:clamp(24px,7vh,88px) }
+#menu a {
+  display:flex; justify-content:start; border-top:1px solid #fff3; min-height:clamp(54px,9vh,90px);
+  font:500 clamp(1.14rem,2vw,1.55rem)/1.2 var(--display);
+  text-transform:none; letter-spacing:-.03em; gap:var(--s4);
+}
+#menu a span { font:600 var(--micro)/1 var(--body); letter-spacing:.12em; color:var(--titanium) }
+#menu a[aria-current] { color:var(--champagne) }
+#menu a[aria-current]::after { content:""; margin-left:auto; width:24px; border-bottom:1px solid }
+.entry {
+  position:fixed; inset:0; width:100%; height:100dvh; margin:0; padding:0;
+  background:var(--obsidian); color:var(--ivory); clip-path:inset(0% 0% 0% 0%);
+  place-items:center; z-index:10;
+}
+.entry[open] { display:grid }
+.entry::backdrop { background:transparent }
+@media (scripting:enabled) {
+  /* Cover the initial HTML, but fail open if hydration never completes. */
+  .entry:not([open]) { display:grid; animation:release 0s 7s forwards }
+}
+@keyframes release { to { visibility:hidden } }
+.entry-mark { width:max-content }
+.entry strong {
+  display:block; font:560 min(12vw,16vh,8rem)/1 var(--display); font-stretch:118%;
+  text-transform:uppercase; letter-spacing:-.035em;
+}
+.entry .label { font-variant-numeric:tabular-nums; letter-spacing:.24em }
+.track { margin:var(--s4) 0 var(--s3); height:1px; background:var(--graphite) }
+.track span {
+  display:block; height:100%; transform-origin:left; background:var(--champagne);
+  transition:transform var(--standard) var(--ease-out);
+}
+.entry button { position:absolute; right:var(--gutter); bottom:max(var(--s4),env(safe-area-inset-bottom)) }
+@media(max-width:960px) { .highlights { display:none } }
+@media(max-width:640px) {
+  :root { --bar:72px }
+  .brand { font-size:.71rem; gap:7px }
+  .brand svg { width:34px }
+  .actions { gap:4px }
+  .actions a { font-size:.625rem;border:0; padding:0 6px; letter-spacing:.08em }
+  header>.row { gap:4px }
+}
+@media(max-height:540px) and (orientation:landscape) { :root { --bar:52px } }
+.bars[data-active=true] { color:var(--accent) }
+@media(max-width:1100px) {
+  .highlights {gap:16px}
+  .highlights a,.actions a {letter-spacing:.085em}
+}
+@media(max-width:540px) {
+  header:not([data-scrolled=true]) {background:linear-gradient(#100f0ec9,transparent)}
+  #menu nav {margin-top:20px}
+  #menu a {min-height:clamp(46px,8.4svh,70px)}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  #menu {width:100%;padding-block:8px}
+  #menu nav {display:grid;grid-template-columns:1fr 1fr;column-gap:32px;margin-top:8px}
+  #menu a {min-height:clamp(44px,15svh,64px);font-size:1rem}
+}

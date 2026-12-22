@@ -1,0 +1,33 @@
+﻿#aerodynamics {padding-block:var(--chapter-space)}
+.tunnel-title {margin-bottom:var(--s4);flex-wrap:wrap}
+.tunnel-title h2 {font-size:var(--chapter);margin-top:10px}
+.tunnel-title select {max-width:100%;background:var(--surface);color:var(--ink);font:inherit;font-size:.93rem;padding:12px 0;border:0;border-bottom:1px solid var(--muted)}
+.tunnel-stage,.tunnel-stage .scene-viewport {height:clamp(280px, min(51svh,52vw),760px)}
+.tunnel-stage,.tunnel-stage .scene-poster {display:grid;place-items:center;overflow:hidden}
+.tunnel-stage .scene-viewport {width:100%}
+.tunnel-stage .flow {margin:0;width:min(90%,135svh);height:auto}
+.tunnel-controls {padding-block:var(--s3);border-bottom:1px solid #ffffff33}
+.tunnel-controls>*,.tunnel-controls label {display:flex;align-items:center;gap:var(--gap)}
+.tunnel-controls button {color:var(--muted);border-bottom:1px solid transparent}
+.tunnel-controls button[aria-pressed=true],.tunnel-controls button:hover {color:var(--champagne);border-color:currentColor}
+.tunnel-controls label span {width:4ch;font-variant-numeric:tabular-nums}
+.tunnel-controls input {width:clamp(120px,18vw,320px);height:44px;accent-color:var(--champagne);cursor:pointer}
+.tunnel-stage:not(:has([data-scene-state="built"])) + .tunnel-controls {visibility:hidden}
+.tunnel-stage:has([data-scene-state="failed"]) + .tunnel-controls,
+body:has(.studio-surface[data-unavailable]) .tunnel-controls {display:none}
+@media(prefers-reduced-motion: reduce){.tunnel-controls {display:none}}
+#aerodynamics figcaption {margin-top:var(--s3);font:450 .85rem/1.55 var(--body);text-transform:none;letter-spacing:normal}
+.tunnel-empty {padding-block:var(--s6)}
+.tunnel-empty button {margin-top:var(--s4)}
+@media(max-width:760px){
+  .tunnel-controls {flex-direction:column;gap:4px}
+  .tunnel-controls>* {width:100%;justify-content:space-between}
+  .tunnel-controls input {min-width:0;flex:1}
+  .tunnel-title select {width:100%}
+  .tunnel-title {margin-bottom:16px}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .tunnel-title {margin-bottom:12px;gap:8px}
+  .tunnel-title select {width:42%;font-size:.85rem}
+  .tunnel-stage,.tunnel-stage .scene-viewport {height:55svh}
+}
