@@ -58,3 +58,13 @@ One unthrottled local run per build in headless Chrome on Intel UHD graphics. De
 ## Studio lighting follow-up
 
 [Production capture](audit-studio.json) uses the same script after the material, shadow and architectural updates. Median hero draw calls remained 47 desktop and 30 on emulated mobile. Hero p95 frame intervals measured 33.4 and 16.9 ms respectively. The desktop showroom sample following wheel input continued to submit 91 draws per frame across the shared surface. A separate direct scroll to the showroom at 1280 x 800 left only that viewport marked rendered. The emulated mobile showroom submitted no draws during its settled sample. A three-pass regression test counted 121 live buffers and textures after each traversal. Physical mobile GPU behavior remains unmeasured.
+
+## Static wheel batching follow-up
+
+The optimized and compact concept GLBs share three wheel meshes across four stationary pivots. The new `studio/static-wheels.ts` batches the stationary meshes on scene-local clones, including showroom reflections. Both model exports now use three instanced wheel submissions instead of twelve individual wheel-component submissions per fully visible car (nine fewer). The world transforms, authored geometry and materials are retained. Reflection clones reuse the batches. The rolling footer wheels remain separate.
+
+The tests load both actual GLBs, compare world matrices, check instance counts and bounding volumes, preserve the shared source and confirm idempotence and unsupported/hidden-pivot behavior. These are mesh submission counts, not measured totals for the shared WebGL canvas. Instancing may submit geometry for wheels otherwise individually culled; no higher frame-rate or lower whole-frame draw-call total is claimed until the production audit is repeated on target hardware.
+
+A three-pass repeat traversal on headless Chromium 158 with SwiftShader returned 151 tracked live buffers and textures after each pass. The extra per-instance matrix buffers trade memory for fewer mesh submissions. These counts cannot be compared directly to the older Chrome 159 hardware run. No physical GPU/VRAM benchmark was performed.
+
+The original concept motion study uses a locally hosted, muted, user-opened video. The initial rail loads only its poster. No video request occurs from the gallery before the visitor opens the film. Film failure retains the matching still and a status message. The previous audit did not contain a film; its network totals remain historical.

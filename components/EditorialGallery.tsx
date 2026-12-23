@@ -10,7 +10,8 @@ function Film({item}:{item:EditorialItem}){
   const node=useRef<HTMLVideoElement>(null);
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
-    const video=node.current!;
+    const video=node.current;
+    if(!video) return;
     const pause=()=>video.pause();
     const visibility=()=>{if(document.hidden) pause();};
     const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting) pause();});
@@ -21,8 +22,11 @@ function Film({item}:{item:EditorialItem}){
       observer.disconnect();
       document.removeEventListener("visibilitychange",visibility);
     };
-  },[]);
-  return failed?<p>Film unavailable</p>:<video ref={node} controls muted playsInline preload="metadata"
+  },[failed]);
+  return failed?<div className="film-fallback">
+    <AssetImage src={item.still} alt={item.alt}/>
+    <p role="status">Film unavailable · still preview</p>
+  </div>:<video ref={node} controls muted playsInline preload="metadata"
     src={item.clip} poster={item.still} aria-label={item.alt} onError={()=>setFailed(true)}/>;
 }
 

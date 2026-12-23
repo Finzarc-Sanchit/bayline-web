@@ -1,4 +1,5 @@
 ﻿import * as T from "three";
+import { batchStaticWheels } from "./static-wheels";
 import { batchPanels, acquireCar, release, softboxes } from "./studio-kit";
 import { isolate } from "./configurator";
 import { paints, tourer, type Configuration } from "./finishes";
@@ -53,6 +54,7 @@ export async function prepareTunnel(url:string,signal:AbortSignal,state:TunnelSt
     scene.background=new T.Color(0x0b1016);
     scene.fog=new T.FogExp2(0x101820,.032);
     const paint=isolate(car,tourer.paint), lamps=isolate(car,tourer.headlights);
+    batchStaticWheels(car);
     car.rotation.y=-Math.PI/2;
     const key=new T.DirectionalLight(0xfff5e6);
     key.position.set(-3,6,4);

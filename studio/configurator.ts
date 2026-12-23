@@ -1,4 +1,5 @@
 ﻿import * as T from "three";
+import { batchStaticWheels } from "./static-wheels";
 import { acquireCar, release, softboxes } from "./studio-kit";
 import { paints, tourer, type Configuration, type CameraState } from "./finishes";
 import type { Room } from "./registry";
@@ -25,6 +26,7 @@ export async function prepareStudio(url:string, signal:AbortSignal, target:Camer
     scene.environment=environment;
     scene.environmentIntensity=.77;
     scene.background=new T.Color(0x161617);
+    batchStaticWheels(car);
     car.rotation.y=-Math.PI/2;
     scene.add(car);
     const fill=new T.HemisphereLight(0xfff8ed,0x615851,.58);

@@ -1,4 +1,5 @@
 ﻿import * as T from "three";
+import { batchStaticWheels } from "./static-wheels";
 import { compactDevice } from "./model";
 import { contactShadow, batchPanels, acquireCar, release, concrete, softboxes } from "./studio-kit";
 import type { Room } from "./registry";
@@ -61,6 +62,7 @@ function build(car:T.Group, motion:HeroMotion):Room {
   rim.position.set(2.3,2.8,-2.7);
   scene.add(shaft,shaft.target,key,rim,new T.HemisphereLight(0xfff0d9,0x493e33,.23));
 
+  batchStaticWheels(car);
   car.rotation.y=-Math.PI/2;
   scene.add(car);
   // A mirrored instance shares the vehicle buffers beneath a translucent satin layer.

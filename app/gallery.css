@@ -67,3 +67,6 @@
   .folio-frame {height:51svh}
   .folio figcaption {margin-top:8px}
 }
+
+.film-fallback {display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;height:100%;min-height:0;text-align:center}
+.film-fallback p {margin:0;font-size:.75rem}
