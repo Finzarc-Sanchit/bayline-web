@@ -88,6 +88,8 @@ export function Footer({model}:{model?:ModelSource}){
         <dd>Original MONOLITH concept geometry, studio renders, vector illustrations and architectural scenes. Rendered with Three.js.</dd>
         <dt>Hero poster &amp; editorial stills</dt>
         <dd>Fictional vehicle studies generated for this project with OpenAI image generation.</dd>
+        <dt>Grand Tourer motion study</dt>
+        <dd>Original silent camera animation rendered from the MONOLITH concept GLB using Blender. No manufacturer footage.</dd>
         <dt>Typography</dt>
         <dd>Archivo and Manrope by their respective project authors. Distributed through Fontsource under the SIL Open Font License 1.1.</dd>
         <dt>Vehicle specifications</dt>

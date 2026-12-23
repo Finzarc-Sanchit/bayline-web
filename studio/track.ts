@@ -1,4 +1,5 @@
 ﻿import * as T from "three";
+import { batchStaticWheels } from "./static-wheels";
 import { batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
 import type { Room } from "./registry";
 import { sample, type Sprint } from "./sprint";
@@ -55,6 +56,7 @@ function track(marker:T.Group,sprint:Sprint):Room {
         node.material.color.set(color);
       }
     });
+    batchStaticWheels(car);
     const shade=new T.Mesh(new T.PlaneGeometry(6,2.85),shadow);
     shade.rotation.x=-Math.PI/2;
     shade.position.set(-.12,.02,.14);

@@ -1,4 +1,5 @@
 ﻿import * as T from "three";
+import { batchStaticWheels } from "./static-wheels";
 import { batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
 import { isolate } from "./configurator";
 import { paints, tourer, type Configuration } from "./finishes";
@@ -18,6 +19,7 @@ export async function preparePavilion(url:string,signal:AbortSignal,settings:()=
     const original=lamps?.color.clone(),dim=new T.Color(0x393735);
     const env=softboxes();
     scene.environment=env;
+    batchStaticWheels(car);
     car.rotation.y=-Math.PI/2;
     const sun=new T.DirectionalLight(0xffecd6);
     sun.position.set(-5,8,6);

@@ -3,10 +3,10 @@
 test("editorial gallery opens, navigates and returns focus to the viewed study",async({page})=>{
   await page.goto("/#gallery");
   const section=page.locator("#gallery"), frames=section.locator(".folio-frame");
-  await expect(frames).toHaveCount(4);
+  await expect(frames).toHaveCount(5);
   await expect(section.locator("video")).toHaveCount(0);
   await section.getByLabel("Next study").click();
-  await expect(section.locator(".folio-index")).toContainText("02 / 04");
+  await expect(section.locator(".folio-index")).toContainText("02 / 05");
   await frames.nth(1).click();
   const viewer=section.getByRole("dialog");
   await expect(viewer).toBeVisible();
@@ -18,7 +18,14 @@ test("editorial gallery opens, navigates and returns focus to the viewed study",
   await page.keyboard.press("End");
   await expect(frames.last()).toBeFocused();
   await page.keyboard.press("Enter");
+  const player=viewer.locator("video");
+  await expect(player).toHaveAttribute("src","/assets/video/grand-tourer-motion.mp4");
+  await expect(player).toHaveAttribute("poster","/assets/posters/grand-tourer-motion.webp");
+  await expect(player).toHaveJSProperty("controls",true);
+  await expect(player).toHaveJSProperty("muted",true);
+  await expect(player).toHaveJSProperty("paused",true);
   await viewer.getByLabel("Next study").click();
+  await expect(viewer.locator("video")).toHaveCount(0);
   await expect(viewer.locator("img")).toHaveAttribute("src",/hall.webp/);
   await viewer.getByLabel("Close full-screen gallery").click();
   await expect(frames.first()).toBeFocused();
@@ -47,4 +54,35 @@ test("mobile rail accepts horizontal swipes and permits vertical page scrolling"
   await swipe(false);
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(y+90);
   await page.close();
+});
+
+test("editorial film failure retains the matching still preview",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.route("**/assets/video/grand-tourer-motion.mp4",route=>route.abort());
+  await page.goto("/#gallery");
+  await page.getByRole("button",{name:"Play Grand Tourer in motion"}).click();
+  const viewer=page.getByRole("dialog",{name:"Full-screen gallery"});
+  await expect(viewer.getByRole("status")).toContainText("Film unavailable");
+  await expect(viewer.locator("img")).toHaveAttribute("src",/grand-tourer-motion.webp/);
+  await expect(viewer.locator("video")).toHaveCount(0);
+});
+
+test("motion study is fetched only after opening and can play",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const requests:string[]=[];
+  page.on("request",request=>{
+    if(request.url().endsWith("/grand-tourer-motion.mp4")) requests.push(request.url());
+  });
+  await page.goto("/#gallery");
+  await expect(page.getByRole("button",{name:"Play Grand Tourer in motion"})).toHaveCount(1);
+  expect(requests).toEqual([]);
+  await page.getByRole("button",{name:"Play Grand Tourer in motion"}).click();
+  const viewer=page.getByRole("dialog",{name:"Full-screen gallery"});
+  const video=viewer.locator("video");
+  await expect.poll(()=>video.evaluate((node:HTMLVideoElement)=>node.readyState)).toBeGreaterThanOrEqual(1);
+  expect(requests.length).toBeGreaterThan(0);
+  await video.evaluate((node:HTMLVideoElement)=>node.play());
+  await expect.poll(()=>video.evaluate((node:HTMLVideoElement)=>node.currentTime)).toBeGreaterThan(.1);
+  await viewer.getByRole("button",{name:"Close full-screen gallery"}).click();
+  await expect(viewer.locator("video")).toHaveCount(0);
 });

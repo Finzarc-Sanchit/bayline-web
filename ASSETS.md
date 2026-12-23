@@ -1,6 +1,6 @@
 ﻿# MONOLITH asset register
 
-Inventory checked 22 December 2026. All sizes below are proposed delivery budgets unless marked actual. No target vehicle has licensed artwork, paint data or model files in this workspace.
+Inventory checked 23 December 2026. All sizes below are proposed delivery budgets unless marked actual. No target vehicle has licensed artwork, paint data or model files in this workspace.
 
 ## Target vehicles
 
@@ -115,8 +115,26 @@ All five are project-generated OpenAI images exported as WebP. Preserve the gene
 
 ## Editorial gallery
 
-The four resolved gallery WebPs are project-generated concept artwork. No licensed photographic shoot or production footage is registered. The reference layout is not a media asset.
+The four original gallery WebPs are project-generated concept artwork. A fifth editorial item is the original silent Grand Tourer motion study, rendered from this project's optimized GLB. No licensed photographic shoot or manufacturer production footage is registered. The reference layout is not a media asset.
 
 To add a cleared film, put an optimized H.264 MP4 or VP9 WebM in public/assets/video and a matching WebP, AVIF or JPEG poster in public/assets/posters. Use the driving sequence budget above. In studio/assets.ts, add a unique key, editorial name, accessible description and separate video and poster asset records to films. Each record needs a local path, source, attribution and web licence. Missing files or incomplete records are omitted. Match the warm highlights and dark neutral shadows of the existing series.
 
-The rail loads only stills and posters. Opening a film mounts one native player with controls, inline playback and muted audio. Changing study or closing the viewer removes it. Hiding the document or moving the player off-screen pauses playback. Playback resumes only on visitor input.
+The rail loads only stills and posters. If playback fails, the viewer displays the registered motion study poster instead. Opening a film mounts one native player with controls, inline playback and muted audio. Changing study or closing the viewer removes it. Hiding the document or moving the player off-screen pauses playback. Playback resumes only on visitor input.
+
+### Original motion study
+
+The film is a five-second camera orbit around the fictional Grand Tourer. It uses the original optimized exterior, a simple architectural set and warm studio lights authored in `scripts/render-motion.py`. It is not driving footage, a real manufacturer vehicle or a detailed interior. It is intentionally silent and a compact 640×360 concept preview, rather than a production-quality 1080p automotive shoot.
+
+| File | Format | Actual bytes | Source |
+|---|---|---:|---|
+| video/grand-tourer-motion.mp4 | H.264, yuv420p, 640×360, 5 sec, 24 fps output from 12 fps render | 249055 | Blender original camera render |
+| posters/grand-tourer-motion.webp | WebP, 640×360 | 14620 | Denoised first frame |
+
+Reproduce from the repository root using Blender 4.3 or later and FFmpeg:
+
+```bash
+blender -b -t 8 --python scripts/render-motion.py -- /tmp/monolith-motion
+mkdir -p public/assets/video public/assets/posters
+ffmpeg -y -framerate 12 -i /tmp/monolith-motion/frame_%04d.png -vf "nlmeans=s=3:p=5:r=9,hqdn3d=2:1.5:4:3,fps=24,format=yuv420p" -c:v libx264 -crf 21 -preset medium -movflags +faststart -an public/assets/video/grand-tourer-motion.mp4
+ffmpeg -y -i /tmp/monolith-motion/frame_0001.png -vf "nlmeans=s=3:p=5:r=9" -frames:v 1 -quality 86 public/assets/posters/grand-tourer-motion.webp
+```

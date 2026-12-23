@@ -1,4 +1,5 @@
 ﻿import * as T from "three";
+import { batchStaticWheels } from "./static-wheels";
 import { compactDevice } from "./model";
 import { contactShadow, batchPanels, acquireCar, concrete, release, softboxes } from "./studio-kit";
 import { cameraStop, spacing, studies, type Tour } from "./exhibition";
@@ -86,6 +87,7 @@ function build(car:T.Group, tour:Tour):Room {
         node.material.color.setHex(study.paint);
       }
     });
+    batchStaticWheels(vehicle);
     batchPanels(bay,block);
     if(!compact){
       const mirror=vehicle.clone();

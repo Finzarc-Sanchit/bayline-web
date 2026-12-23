@@ -32,7 +32,7 @@ The tests require the Chrome channel and a free port 3198. The layout matrix run
 
 The App Router page resolves the local asset inventory at build time. Client components register lazy scene factories in `studio/registry.ts`. A shared canvas and GSAP ticker coordinate camera updates, scissor rendering and desktop scrolling. The configuration provider persists vehicle and finish preferences locally. The form only validates in the browser and produces a demonstration SVG. No booking is sent.
 
-The Grand Tourer is the available interactive concept. Porsche, Ferrari and Lamborghini entries are specification profiles pending licensed assets. Comparison cars are illustrative. The airflow has no measured CFD data. There are no production video clips. Original Grand Tourer renders supply the social preview and configurator stills. The project-generated editorial images, models and fonts are credited in the footer and [asset register](ASSETS.md).
+The Grand Tourer is the available interactive concept. Porsche, Ferrari and Lamborghini entries are specification profiles pending licensed assets. Comparison cars are illustrative. The airflow has no measured CFD data. There are no manufacturer driving clips. An original silent Grand Tourer motion study is available in the editorial gallery, alongside the social preview and configurator stills. The project-generated editorial images, models and fonts are credited in the footer and [asset register](ASSETS.md).
 
 ## Foundation
 

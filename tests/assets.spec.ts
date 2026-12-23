@@ -1,5 +1,5 @@
 ﻿import { test, expect } from "@playwright/test";
-import { poster, resolveAsset, views } from "../studio/assets";
+import { poster, resolveAsset, views, editorialItems } from "../studio/assets";
 import { vehicles, selectModel } from "../studio/vehicles";
 
 test("inventory and missing model resolution", () => {
@@ -30,3 +30,14 @@ test("unavailable media leaves a usable, text-only collection", async ({page}) =
   expect(requests.some(url => /\.glb|references\/bayline/.test(url))).toBe(false);
 });
 
+
+test("original concept film has a matching registered poster",()=>{
+  expect(editorialItems).toHaveLength(5);
+  expect(editorialItems.filter(item=>item.clip)).toEqual([{
+    key:"studio-motion",
+    name:"Grand Tourer in motion",
+    alt:"Silent camera study around the champagne Grand Tourer in a sculpted studio",
+    still:"/assets/posters/grand-tourer-motion.webp",
+    clip:"/assets/video/grand-tourer-motion.mp4",
+  }]);
+});

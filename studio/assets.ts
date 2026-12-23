@@ -91,7 +91,18 @@ export type EditorialItem = {
 type FilmRecord = Pick<EditorialItem,"key"|"name"|"alt"> & {
   video:Asset<"video">; poster:Asset<"posters">;
 };
-const films:FilmRecord[]=[];
+const motionProvenance={
+  source:"Original Grand Tourer GLB rendered by scripts/render-motion.py",
+  attribution:"MONOLITH Motor Studio · fictional concept",
+  licence:"Original project render; no third-party automotive footage",
+};
+const films:FilmRecord[]=[{
+  key:"studio-motion",
+  name:"Grand Tourer in motion",
+  alt:"Silent camera study around the champagne Grand Tourer in a sculpted studio",
+  video:{...motionProvenance,path:"/assets/video/grand-tourer-motion.mp4"},
+  poster:{...motionProvenance,path:"/assets/posters/grand-tourer-motion.webp"},
+}];
 
 export const editorialItems:EditorialItem[]=[
   ...views.flatMap(({key,name,alt,image})=>image?[{key,name,alt,still:image.path}]:[]),
